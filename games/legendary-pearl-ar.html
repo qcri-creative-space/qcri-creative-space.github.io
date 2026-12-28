@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>اللؤلؤة الأسطورية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #E3F3F1; --surface: #FFFFFF; --surface-2: #D9EEEC; --ink: #12333F; --ink-2: #48666F; --line: #B5D6D3;
+  --sea1: #2AA3A8; --sea2: #0E6077; --abyss: #0A3550; --sand: #EBD3A0; --saffron: #F6B526; --saffron-ink: #2E2000;
+  --pz: #E4D2F4; --ez: #F0DFBD; --pearl-c: #7E58BE; --empty-c: #8C5A2B; --good: #1F8656; --bad: #C2413A; --focus: #1E5FD8; --title: #0E6077;
+  color-scheme: light; box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #08202A; --surface: #10303C; --surface-2: #173F4D; --ink: #E6F4F3; --ink-2: #9DC0C5; --line: #275463;
+    --pz: #4A3B66; --ez: #4D4130; --pearl-c: #C7A9F2; --empty-c: #E0A86E; --good: #5FD39A; --bad: #FF8A80; --focus: #7FB0FF; --title: #8FE0DA;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #08202A; --surface: #10303C; --surface-2: #173F4D; --ink: #E6F4F3; --ink-2: #9DC0C5; --line: #275463;
+  --pz: #4A3B66; --ez: #4D4130; --pearl-c: #C7A9F2; --empty-c: #E0A86E; --good: #5FD39A; --bad: #FF8A80; --focus: #7FB0FF; --title: #8FE0DA;
+  color-scheme: dark;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); background: var(--bg); }
+*, *::before, *::after { box-sizing: inherit; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Readex Pro", "Tahoma", "Geeza Pro", "Noto Sans Arabic", "Segoe UI", sans-serif;
+  font-size: 19px; line-height: 1.7; -webkit-text-size-adjust: 100%; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+#app { max-width: 1000px; margin: 0 auto; padding: 0 14px 44px; }
+h1, h2 { font-family: "Lalezar", "Readex Pro", "Tahoma", sans-serif; font-weight: 400; line-height: 1.2; margin: 0 0 .3em; color: var(--title); }
+h2 { font-size: clamp(1.8rem, 5vw, 2.4rem); }
+p { margin: 0 0 .6em; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.btn { font: inherit; font-weight: 600; line-height: 1.25; border-radius: 16px; padding: 11px 20px; min-height: 48px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.big { font-size: 1.15rem; padding: 13px 26px; min-height: 56px; }
+.btn.primary { background: var(--saffron); border-color: var(--saffron); color: var(--saffron-ink); box-shadow: 0 4px 0 #C68B0F; }
+.btn.primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #C68B0F; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 16px 0; }
+.actions.center { justify-content: center; }
+.msg { font-weight: 600; margin: 8px 0 0; }
+.progress { color: var(--ink-2); font-weight: 600; margin-top: 8px; }
+
+/* route */
+.route { margin: 0 -14px 18px; }
+.route-sea { position: relative; padding: 54px 18px 12px; border-end-start-radius: 26px; border-end-end-radius: 26px;
+  background: linear-gradient(#BFE8F2 0 34px, var(--sea1) 34px, var(--sea2) 100%); overflow: hidden; }
+.route-sea::before { content: ""; position: absolute; inset-inline: 0; top: 26px; height: 16px;
+  background: radial-gradient(14px 9px at 14px 16px, var(--sea1) 98%, transparent 100%) 0 0 / 28px 16px repeat-x; }
+.stations { list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; position: relative; }
+.stations::before { content: ""; position: absolute; inset-inline: 14px; top: 16px; border-top: 3px dashed rgba(255,255,255,.55); }
+.st { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 14%; color: #EAF8F8; }
+.st .dot { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--abyss); border: 3px solid rgba(255,255,255,.6); }
+.st.done .dot { background: var(--saffron); color: var(--saffron-ink); border-color: #fff; }
+.st.now .dot { background: #fff; color: var(--sea2); border-color: var(--saffron); box-shadow: 0 0 0 5px rgba(246,181,38,.45); }
+.st .lbl { font-size: .74rem; text-align: center; line-height: 1.3; }
+.st.now .lbl { font-weight: 700; color: #fff; }
+.boat { position: absolute; top: 5px; width: 62px; transition: inset-inline-start 1.4s ease; }
+.boat .dhow { display: block; width: 62px; height: auto; animation: bob 2.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(3px) rotate(-1.5deg); } }
+
+/* step frame */
+.step-head { margin-bottom: 6px; }
+.step-n { margin: 0; font-weight: 700; color: var(--sea1); font-size: 1rem; }
+.talk { display: flex; gap: 12px; align-items: flex-end; margin: 6px 0 14px; }
+.talker { flex: none; width: 92px; }
+.talker svg { display: block; width: 100%; height: auto; }
+.bubble { position: relative; margin: 0 0 14px; padding: 14px 18px; background: var(--surface); border: 3px solid var(--line); border-radius: 22px; font-size: 1.12rem; font-weight: 500; max-width: 62ch; }
+.talk .bubble::before { content: ""; position: absolute; bottom: 14px; inset-inline-start: -12px; width: 18px; height: 18px; background: var(--surface);
+  border-bottom: 3px solid var(--line); border-inline-start: 3px solid var(--line); transform: rotate(45deg); }
+[dir="rtl"] .talk .bubble::before { transform: rotate(-45deg); }
+.learned { margin-top: 18px; padding: 14px 18px; border-radius: 18px; background: #FFF4D4; color: #3B2A00; border: 3px solid var(--saffron); max-width: 68ch; animation: pop .4s ease; }
+.learned b { margin-inline-end: 6px; }
+@keyframes pop { from { transform: scale(.96); opacity: 0; } }
+
+/* title + story */
+.hero { margin: 0 -14px; min-height: 100vh; display: grid; grid-template-rows: auto 1fr; }
+.hero-sea { position: relative; height: 260px; background: linear-gradient(#BFE8F2 0 80px, var(--sea1) 80px, var(--sea2) 100%); overflow: hidden; }
+.hero-sea .weed { position: absolute; bottom: -6px; width: 34px; height: 130px; }
+.hero-sea .weed:nth-of-type(1) { inset-inline-start: 12%; } .hero-sea .weed:nth-of-type(2) { inset-inline-start: 80%; height: 160px; }
+.hero-boat { position: absolute; top: 28px; inset-inline-start: 58%; width: 110px; }
+.hero-boat .dhow { width: 110px; height: auto; display: block; animation: bob 2.6s ease-in-out infinite; }
+.hero-pearl { position: absolute; inset-inline-start: 50%; bottom: 24px; width: 90px; height: 90px; margin-inline-start: -45px; border-radius: 50%;
+  background: radial-gradient(circle at 36% 32%, #fff 0 12%, #F4ECFA 35%, #D8C6EB 70%, #B9A3D6 100%); box-shadow: 0 0 40px 14px rgba(255,255,255,.35); animation: glow 3s ease-in-out infinite; }
+@keyframes glow { 50% { box-shadow: 0 0 60px 22px rgba(255,240,200,.5); } }
+.hero-copy { padding: 26px 20px 30px; max-width: 700px; margin: 0 auto; text-align: center; }
+.hero h1 { font-size: clamp(3rem, 11vw, 4.8rem); margin-bottom: .1em; }
+.hero .sub { font-size: 1.25rem; font-weight: 600; color: var(--ink-2); margin-bottom: 20px; }
+.fish { position: absolute; width: 56px; animation: swim 14s linear infinite; }
+.fish.f1 { top: 52%; } .fish.f2 { top: 74%; animation-duration: 19s; animation-delay: -7s; }
+.fish .fish-svg { width: 56px; height: auto; display: block; }
+@keyframes swim { from { inset-inline-start: 104%; } to { inset-inline-start: -14%; } }
+.story { padding-top: 22px; }
+.story-card { border-radius: 26px; overflow: hidden; background: var(--surface); border: 3px solid var(--line); }
+.scene { position: relative; min-height: 280px; display: flex; align-items: flex-end; justify-content: center; gap: 10px; padding: 20px;
+  background: linear-gradient(#BFE8F2 0 45%, var(--sea1) 45%, var(--sea2) 100%); }
+.char.big { width: min(220px, 52vw); } .char.small { width: 110px; }
+.char svg { display: block; width: 100%; height: auto; }
+.robot-btn { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 30px; }
+.robot-btn:not(.lit) { animation: nudge 1.6s ease-in-out infinite; }
+.robot-btn.lit .robot { filter: drop-shadow(0 0 16px rgba(111,240,245,.8)); }
+@keyframes nudge { 50% { transform: scale(1.04); } }
+.chip-btn { position: absolute; top: 18px; inset-inline-start: 18px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: inherit; font-weight: 700;
+  padding: 10px 14px; border-radius: 18px; border: 3px dashed #5E3FA0; background: #F3EBFF; color: #3A2470; cursor: pointer; animation: nudge 1.6s ease-in-out infinite; }
+.chip-ic { width: 44px; height: 30px; border-radius: 6px; background: #B48CF0; border: 3px solid #5E3FA0; box-shadow: 0 -6px 0 -3px #5E3FA0, 0 6px 0 -3px #5E3FA0; }
+.story-bubble { margin: 16px; max-width: none; font-size: 1.22rem; }
+.story-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+.dots { display: flex; gap: 6px; } .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); } .dots i.on { background: var(--saffron); width: 26px; border-radius: 6px; }
+.plan { padding: 22px; }
+.plan-list { margin: 8px 0 18px; padding-inline-start: 1.4em; font-size: 1.08rem; }
+.plan-list li { margin-bottom: 4px; }
+.name-field { display: grid; gap: 6px; font-weight: 700; }
+.name-field input { font: inherit; padding: 12px 16px; border-radius: 14px; border: 3px solid var(--line); background: var(--surface); color: var(--ink); width: min(340px, 100%); }
+
+/* who are you */
+.who-box { display: grid; gap: 14px; justify-items: center; margin: 6px auto 18px; }
+.who-box .name-field { justify-items: center; }
+.who-box .name-field input { text-align: center; }
+.gender { border: 0; padding: 0; margin: 0; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.gender legend { width: 100%; text-align: center; font-weight: 700; margin-bottom: 8px; padding: 0; }
+.g-btn { font: inherit; font-family: "Lalezar", "Readex Pro", sans-serif; font-size: 1.5rem; min-width: 150px; min-height: 64px; padding: 8px 22px; border-radius: 20px;
+  border: 4px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.g-btn.on { border-color: var(--saffron); background: #FFF4D4; color: #2E2000; box-shadow: 0 0 0 5px rgba(246,181,38,.3); }
+.note { color: var(--ink-2); font-weight: 600; margin-top: 10px; }
+.plan-go { font-family: "Lalezar", sans-serif; font-size: 1.6rem; color: var(--title); margin: 0; }
+
+/* our story book */
+.book { padding-top: 6px; }
+.book-k { font-family: "Lalezar", sans-serif; font-size: 1.4rem; color: var(--title); margin: 0 0 8px; text-align: center; }
+.page { border-radius: 26px; padding: 22px clamp(16px, 4vw, 34px); background: var(--surface); border: 4px solid var(--saffron);
+  box-shadow: 0 6px 0 rgba(198,139,15,.35); min-height: 360px; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.chapter { font-family: "Lalezar", sans-serif; font-size: 1.7rem; color: var(--title); margin-bottom: 8px; }
+.page-pic { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 6px; min-height: 120px; margin-bottom: 12px; }
+.page-pic .clue-pic { height: auto; padding: 8px; border-radius: 16px; background: var(--surface-2); }
+.page-text { font-size: 1.3rem; line-height: 1.9; max-width: 52ch; margin: 0; }
+.legend-pearl.small { width: 90px; height: 90px; margin: 0; }
+.m-arrow { margin-inline-start: auto; color: var(--ink-2); font-size: 1.2rem; }
+
+/* sea */
+.hud { display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; font-weight: 600; }
+.hud-item { display: inline-flex; align-items: center; gap: 8px; }
+.meter { display: inline-block; width: 170px; height: 16px; border-radius: 9px; background: var(--surface-2); border: 2px solid var(--line); overflow: hidden; }
+.meter i { display: block; height: 100%; background: linear-gradient(90deg, #7FD8F0, #2AA3A8); }
+.sea { position: relative; height: 330px; border-radius: 24px; overflow: hidden; margin: 12px 0;
+  background: linear-gradient(var(--sea1), var(--sea2) 62%, transparent 62%), linear-gradient(transparent 62%, var(--sand) 62%); }
+.sea::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 38%; background: var(--sand); z-index: 0; }
+.sea.deep { background: linear-gradient(var(--sea2), var(--abyss) 70%, #3B4A52 70%); }
+.sea.deep::after { background: #3B4A52; height: 30%; }
+.sea .weed { position: absolute; bottom: 20%; width: 26px; height: 90px; z-index: 1; transform-origin: bottom center; animation: sway 4s ease-in-out infinite; }
+.sea .weed:nth-of-type(1) { inset-inline-start: 4%; } .sea .weed:nth-of-type(2) { inset-inline-start: 47%; animation-delay: -1.3s; } .sea .weed:nth-of-type(3) { inset-inline-start: 88%; animation-delay: -2.4s; }
+@keyframes sway { 50% { transform: rotate(5deg); } }
+.sea .fish { z-index: 1; top: 16%; } .sea .fish.f2 { top: 32%; }
+.buddy { position: absolute; z-index: 1; top: 10px; inset-inline-end: 12px; width: 78px; animation: bob 3s ease-in-out infinite; }
+.buddy svg { display: block; width: 100%; height: auto; }
+.sea-oy { position: absolute; z-index: 2; transform: translate(50%, -50%); padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; transition: transform .45s ease, opacity .45s ease; }
+.sea-oy:disabled { cursor: default; }
+.sea.diving .sea-oy:hover { transform: translate(50%, -50%) scale(1.1); }
+.sea-oy.grabbed { transform: translate(50%, -260%) scale(.6); opacity: 0; }
+.sea-veil { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; background: rgba(8,40,55,.4); color: #fff; font-weight: 700; font-size: 1.2rem; text-align: center; padding: 20px; }
+.sea.calm { height: 200px; }
+
+/* label */
+.tray { display: flex; flex-wrap: wrap; gap: 10px; min-height: 104px; padding: 12px; border-radius: 20px; background: var(--surface); border: 3px dashed var(--line); }
+.tray-oy { border: 4px solid transparent; background: var(--surface-2); border-radius: 20px; padding: 4px; cursor: pointer; }
+.tray-oy.open { background: var(--surface); }
+.tray-oy.sel { border-color: var(--saffron); box-shadow: 0 0 0 5px rgba(246,181,38,.3); }
+.empty-note { margin: auto; color: var(--good); font-weight: 700; }
+.baskets { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.basket { min-height: 140px; border-radius: 24px; border: 4px solid var(--line); cursor: pointer; padding: 12px; text-align: center; display: flex; flex-direction: column; gap: 8px; align-items: center;
+  background: repeating-linear-gradient(45deg, transparent 0 10px, rgba(140,90,43,.10) 10px 14px), var(--surface); }
+.basket.pearl { border-color: var(--pearl-c); } .basket.empty { border-color: var(--empty-c); }
+.b-title { font: inherit; font-weight: 700; font-size: 1.12rem; color: var(--ink); background: var(--surface); border: 3px solid var(--line); border-radius: 14px; padding: 6px 16px; cursor: pointer; min-height: 48px; }
+.b-title.static { cursor: default; min-height: 0; }
+.b-items { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; }
+.mini { padding: 0; border: 0; background: none; cursor: pointer; }
+.baskets.small .basket { cursor: default; }
+
+/* clues */
+.observe { display: grid; gap: 8px; padding: 12px 14px; border-radius: 20px; background: var(--surface); border: 3px solid var(--line); margin-bottom: 14px; }
+.obs-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.obs-row > b { min-width: 7.5em; }
+.obs-oys { display: flex; flex-wrap: wrap; gap: 2px; }
+.none { color: var(--ink-2); }
+.clues-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.clue-card { position: relative; font: inherit; color: var(--ink); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding: 12px; border-radius: 22px; border: 4px solid var(--line); background: var(--surface); cursor: pointer; }
+.clue-card.on { border-color: var(--saffron); background: #FFF8E2; color: #2E2000; }
+.clue-pic { height: 64px; display: flex; align-items: center; justify-content: center; }
+.pair { display: inline-flex; align-items: center; gap: 6px; }
+.clue-ic { width: 60px; height: 60px; }
+.clue-name { font-family: "Lalezar", sans-serif; font-size: 1.5rem; line-height: 1.2; }
+.clue-q { font-size: .95rem; }
+.tick { position: absolute; top: 8px; inset-inline-end: 10px; width: 30px; height: 30px; border-radius: 50%; background: var(--saffron); color: var(--saffron-ink); display: grid; place-items: center; font-weight: 700; }
+
+/* training */
+.brain { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; padding: 14px; border-radius: 22px; background: var(--surface); border: 3px solid var(--line); }
+.brain-robot { width: 120px; flex: none; } .brain-robot svg { display: block; width: 100%; height: auto; }
+.memory { flex: 1; min-width: 220px; }
+.mem-grid { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.mem { position: relative; opacity: .15; transition: opacity .25s ease, transform .25s ease; transform: scale(.8); }
+.mem.in { opacity: 1; transform: none; }
+.mem i { position: absolute; bottom: 0; inset-inline-end: 0; width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--surface); }
+.mem i.pearl, .mem-key i.pearl { background: var(--pearl-c); } .mem i.empty, .mem-key i.empty { background: var(--empty-c); }
+.mem-key { font-size: .9rem; color: var(--ink-2); display: flex; align-items: center; gap: 6px; margin: 0; }
+.mem-key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; }
+.try { display: grid; grid-template-columns: minmax(140px, 200px) 1fr; gap: 14px; margin-top: 14px; padding: 14px; border-radius: 22px; background: var(--surface); border: 3px solid var(--saffron); }
+.try-new { text-align: center; display: flex; flex-direction: column; align-items: center; }
+.nb-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+.nb { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px; border-radius: 16px; background: var(--surface-2); min-width: 104px; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.tags.center { margin: -4px 0 6px; }
+.tag { font-size: .82rem; padding: 0 9px; border-radius: 999px; background: var(--surface-2); border: 1.5px solid var(--line); }
+.badge { font-size: .85rem; padding: 0 10px; border-radius: 999px; font-weight: 700; }
+.badge.pearl { background: var(--pz); } .badge.empty { background: var(--ez); }
+.guess { font-weight: 600; margin: 6px 0; }
+.go { color: var(--good); } .no { color: var(--bad); }
+.verdict { font-size: 1.2rem; font-weight: 700; margin: 4px 0 0; }
+.verdict.good { color: var(--good); } .verdict.bad { color: var(--bad); }
+
+/* test */
+.tests { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.tcard { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 18px; background: var(--surface); border: 4px solid var(--line); }
+.tcard.right { border-color: var(--good); } .tcard.wrong { border-color: var(--bad); }
+.t-say { font-weight: 600; font-size: .92rem; }
+.t-mark { font-weight: 700; font-size: 1.3rem; min-height: 1.4em; } .right .t-mark { color: var(--good); } .wrong .t-mark { color: var(--bad); }
+.score { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 20px; background: var(--surface); border: 3px solid var(--line); margin: 10px 0; }
+.score-n { font-family: "Lalezar", sans-serif; font-size: 2.2rem; color: var(--sea1); line-height: 1.1; }
+.score-icons { display: flex; gap: 4px; flex-wrap: wrap; }
+.score-icons i { font-style: normal; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; }
+.score-icons i.ok { background: var(--good); } .score-icons i.x { background: var(--bad); }
+
+/* missions */
+.missions { display: grid; gap: 10px; }
+.mission { border-radius: 22px; background: var(--surface); border: 3px solid var(--line); overflow: hidden; }
+.mission.done { border-color: var(--good); }
+.mission.locked { opacity: .55; }
+.m-head { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; font: inherit; color: var(--ink); background: none; border: 0; text-align: start; cursor: pointer; }
+.m-head:disabled { cursor: not-allowed; }
+.m-n { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--surface-2); border: 3px solid var(--line); }
+.mission.done .m-n { background: var(--good); color: #fff; border-color: var(--good); }
+.m-t { display: flex; flex-direction: column; } .m-t b { font-size: 1.12rem; } .m-t span { font-size: .95rem; color: var(--ink-2); }
+.m-body { padding: 0 14px 14px; }
+.m-tip { font-weight: 600; }
+.crab-oy { padding: 2px; border: 0; background: none; cursor: pointer; border-radius: 12px; }
+.crab-oy:hover { background: var(--surface-2); }
+.retest { margin-top: 12px; }
+
+/* big dive */
+.big-sea { height: 300px; }
+.drift { position: absolute; z-index: 2; inset-inline-start: 50%; top: 52%; transform: translate(50%, -50%); animation: driftIn .6s ease; }
+@keyframes driftIn { from { transform: translate(calc(50% + 120px), -50%); opacity: 0; } }
+.drift.revealed { animation: none; }
+.pearls, .battery { display: inline-flex; gap: 3px; }
+.pp { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--line); display: inline-block; }
+.pp.got { background: radial-gradient(circle at 35% 30%, #fff, #E4D6F2 60%, #B9A3D6); border-color: #B9A3D6; }
+.battery .cell { width: 16px; height: 24px; border-radius: 4px; background: var(--good); display: inline-block; }
+.battery .cell.gone { background: none; border: 2px dashed var(--line); }
+
+/* finale */
+.finale { text-align: center; }
+.finale .talk { justify-content: center; text-align: start; }
+.giant-btn { padding: 0; border: 0; background: none; cursor: pointer; animation: glowPulse 1.8s ease-in-out infinite; border-radius: 50%; }
+.giant { width: min(260px, 70vw); height: auto; display: block; margin: 10px auto; }
+@keyframes glowPulse { 50% { filter: drop-shadow(0 0 22px rgba(255,236,170,.9)); } }
+.legend-pearl { width: 150px; height: 150px; margin: 10px auto 6px; border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, #fff 0 10%, #FFF4FB 25%, #E6D6F5 55%, #BFA8E0 80%, #9B85C9 100%);
+  box-shadow: 0 0 60px 20px rgba(255,236,190,.55); animation: shimmer 4s ease-in-out infinite, glow 3s ease-in-out infinite; }
+@keyframes shimmer { 50% { filter: hue-rotate(25deg) brightness(1.06); } }
+.celebrate { display: flex; justify-content: center; gap: 10px; }
+.cert { max-width: 600px; margin: 12px auto; padding: 22px 24px; border-radius: 24px; background: var(--surface); border: 5px double var(--saffron); }
+.cert-k { font-family: "Lalezar", sans-serif; font-size: 1.8rem; color: var(--title); margin-bottom: 4px; }
+.cert-name { font-family: "Lalezar", sans-serif; font-size: 2.4rem; margin: 4px 0; }
+.learned-list { text-align: start; margin: 8px 0 12px; padding-inline-start: 1.4em; font-size: .95rem; }
+.cert-meta { color: var(--ink-2); font-size: .9rem; margin: 0; }
+
+@media (max-width: 760px) {
+  .try { grid-template-columns: 1fr; }
+  .st .lbl { font-size: .62rem; }
+  .st .dot { width: 30px; height: 30px; }
+  .stations::before { top: 14px; }
+  .talker { width: 72px; }
+}
+@media (max-width: 520px) {
+  body { font-size: 17px; }
+  .tests { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sea { height: 290px; }
+  .st .lbl { display: none; }
+  .st.now .lbl { display: block; position: absolute; top: 36px; white-space: nowrap; }
+  .route-sea { padding-bottom: 36px; }
+  .meter { width: 110px; }
+  .talk { flex-direction: column; align-items: flex-start; }
+  .talk .bubble::before { display: none; }
+  .talker { width: 64px; }
+  .scene { min-height: 230px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .mem { opacity: 1; }
+}
+
+
+/* depth bands in the sea */
+.sea { height: 440px; background: linear-gradient(#A6E3F2 0%, #63C3DD 36%, #3399C2 66%, #1D6A93 100%); }
+.sea::after { height: 6%; }
+.sea.deep { background: linear-gradient(#63BCD6 0%, #2E8BB2 36%, #1D628B 66%, #123E62 100%); }
+.sea.deep::after { height: 6%; }
+.sea .weed { bottom: 4%; height: 70px; }
+.bands { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.band { position: absolute; inset-inline: 0; }
+.b-low { top: 0; height: 36%; } .b-medium { top: 36%; height: 30%; border-top: 3px dashed rgba(255,255,255,.8); } .b-high { top: 66%; height: 34%; border-top: 3px dashed rgba(255,255,255,.8); }
+.band-l { position: absolute; top: 6px; inset-inline-start: 8px; font-weight: 700; font-size: .85rem; color: #fff; background: rgba(8,40,55,.6); padding: 2px 10px; border-radius: 999px; max-width: 60%; }
+.dtag { position: absolute; left: 50%; bottom: -12px; transform: translateX(-50%); font-size: .72rem; font-weight: 700; line-height: 1.5; padding: 0 8px; border-radius: 999px; color: #fff; white-space: nowrap; border: 1.5px solid rgba(255,255,255,.85); pointer-events: none; }
+.d-low { background: #1E9AA0; } .d-medium { background: #2F6DB5; } .d-high { background: #22305C; }
+.sea-oy.locked { opacity: .55; filter: grayscale(.35); cursor: not-allowed; }
+.big-sea { height: 440px; }
+.drift .dtag { bottom: -6px; font-size: .85rem; }
+@media (max-width: 760px) { .sea, .big-sea { height: 400px; } .band-l { font-size: .72rem; } }
+/* the current step: bigger and in its own color */
+.route .st.now .dot { width: 50px; height: 50px; margin-top: -8px; font-size: 1.35rem; background: #FF7A59; color: #fff; border-color: #fff; box-shadow: 0 0 0 6px rgba(255,122,89,.45); animation: nowPulse 1.8s ease-in-out infinite; }
+.route .st.now .lbl { font-size: .9rem; font-weight: 700; color: #fff; background: #FF7A59; padding: 1px 10px; border-radius: 999px; margin-top: 2px; }
+@keyframes nowPulse { 50% { box-shadow: 0 0 0 11px rgba(255,122,89,.15); } }
+@media (max-width: 760px) { .route .st.now .dot { width: 42px; height: 42px; margin-top: -4px; font-size: 1.15rem; } .route .st.now .lbl { font-size: .72rem; } }
+@media (max-width: 520px) { .route .st.now .lbl { top: 42px; } }
+/* the step title between steps */
+#stepBanner { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 50% 40%, #2AA3A8, #0E4A5E); opacity: 0; visibility: hidden; transition: opacity .35s ease, visibility .35s; cursor: pointer; }
+#stepBanner.show { opacity: 1; visibility: visible; }
+.sb-card { text-align: center; color: #fff; transform: scale(.92); transition: transform .45s ease; }
+#stepBanner.show .sb-card { transform: scale(1); }
+.sb-n { margin: 0; font-weight: 700; font-size: clamp(1.1rem, 3vw, 1.5rem); opacity: .92; }
+.sb-term { margin: 6px 0; font-family: "Lalezar", "Readex Pro", "Tahoma", sans-serif; font-size: clamp(2.6rem, 9vw, 4.6rem); line-height: 1.1; color: #F6B526; }
+.sb-title { margin: 0; font-size: clamp(1.2rem, 3.6vw, 1.9rem); font-weight: 700; }
+/* the fish face the way they swim (they move left-to-right in the right-to-left page) */
+.fish .fish-svg { transform: scaleX(-1); }
+/* every collected shell keeps its depth tag */
+.oyt { position: relative; display: inline-block; margin: 0 2px 12px; line-height: 0; vertical-align: top; }
+.oyt .dtag { bottom: -11px; line-height: 1.5; }
+.oyt.sm { margin-bottom: 10px; } .oyt.sm .dtag { font-size: .58rem; padding: 0 4px; bottom: -9px; border-width: 1px; }
+.net-tray { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 52px; margin-top: 8px; padding: 8px 12px 4px; border-radius: 12px; border: 2px dashed rgba(14,74,94,.35); background: rgba(14,74,94,.06); }
+.net-tray > b { margin-inline-end: 6px; margin-bottom: 8px; }
+/* data variety panel + mistakes by depth */
+.variety { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #FFFFFF; border: 2px solid rgba(14,74,94,.18); }
+.v-t { margin: 0 0 6px; font-size: .9rem; } .v-t span { color: #52606D; font-weight: 600; }
+.v-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; }
+.v-k { min-width: 64px; font-weight: 700; font-size: .85rem; }
+.vchip { display: inline-flex; gap: 4px; align-items: center; padding: 2px 10px; border-radius: 999px; background: #EEF3F6; font-size: .82rem; font-weight: 600; color: #22303C; }
+.vchip.d-low, .vchip.d-medium, .vchip.d-high { color: #fff; } .vchip.d-low { background: #1E9AA0; } .vchip.d-medium { background: #2F6DB5; } .vchip.d-high { background: #22305C; } .vchip.ok { box-shadow: 0 0 0 3px rgba(47,163,107,.45); }
+.by-depth { margin: 6px 0 0; font-weight: 600; } .dtag-in { display: inline-block; padding: 0 8px; border-radius: 999px; color: #fff; font-size: .78rem; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===== Pearl engine: data generation + k-nearest-neighbours ===== */
+const FEATS = ["size", "rings", "color", "depth"];
+function rngFrom(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function gauss(r) { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const R1 = x => Math.round(clamp(x, 1, 10));
+let OID = 0;
+/* three depth bands: every depth has oysters with few and many rings (rings = age).
+   What changes with depth is when an oyster makes a pearl: deeper, calmer water = pearls earlier.
+   Low depth: a pearl from 8 rings · medium: from 5 rings · high: from 2 rings. Every shell has the same size and color. */
+const BANDS = { low: { d0: 1, pearlAt: 8 }, medium: { d0: 5, pearlAt: 5 }, high: { d0: 9, pearlAt: 2 } };
+const bandOf = d => (d <= 3 ? "low" : d <= 6 ? "medium" : "high");
+const R2 = x => Math.round(clamp(x, 1, 18) * 10) / 10;
+function oyster(zone, r, age, band) {
+  if (age == null) age = 1 + Math.floor(r() * 10);
+  if (!band) band = zone === "deep" ? "high" : "low";
+  const B = BANDS[band];
+  const o = {
+    id: ++OID, zone, band, age,
+    rings: age,
+    size: 6,
+    color: 3,
+    depth: B.d0 + Math.floor(r() * 2),
+    pearl: age >= B.pearlAt
+  };
+  return o;
+}
+function dist(a, b, feats) { let s = 0; for (const f of feats) s += (a[f] - b[f]) ** 2; return Math.sqrt(s); }
+function knn(p, data, feats, k) {
+  k = k || 3;
+  const nb = data.map((d, i) => ({ d, i, dist: dist(p, d, feats) })).sort((x, y) => x.dist - y.dist || y.i - x.i).slice(0, k);
+  return { nb, votes: nb.filter(x => x.d.label === "pearl").length };
+}
+function predict(p, data, feats, caution) { const r = knn(p, data, feats, 3); return { open: r.votes >= caution, votes: r.votes, nb: r.nb }; }
+function testSet(r) {
+  const T = { low: [5, 6, 7, 9, 10], medium: [2, 3, 6, 7, 9], high: [2, 3, 4, 7, 9] };
+  return ["low", "medium", "high"].flatMap(b => T[b].map(a => oyster("test", r, a, b)));
+}
+function accuracy(test, data, feats, caution) {
+  let right = 0, wasted = 0, missed = 0;
+  for (const t of test) { const o = predict(t, data, feats, caution).open; if (o === t.pearl) right++; else if (o) wasted++; else missed++; }
+  return { right, wasted, missed };
+}
+function ageDeck(r, n) { const a = []; while (a.length < n) { const d = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } a.push(...d); } return a.slice(0, n); }
+function seaBed(zone, r, perBand) { return ["low", "medium", "high"].flatMap(b => ageDeck(r, perBand).map(a => oyster(zone, r, a, b))); }
+function bed(zone, r, n, mix) { return ageDeck(r, n).map((a, i) => oyster(zone, r, a, mix ? (i < mix[0] ? "low" : i < mix[0] + mix[1] ? "medium" : "high") : null)); }
+
+/* ===== Art: every oyster is drawn from its own clues ===== */
+let SVGID = 0;
+function mixHex(a, b, t) {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const ca = [pa >> 16, (pa >> 8) & 255, pa & 255], cb = [pb >> 16, (pb >> 8) & 255, pb & 255];
+  return "#" + ca.map((v, i) => Math.round(v + (cb[i] - v) * t).toString(16).padStart(2, "0")).join("");
+}
+function shellColor(c) { return c <= 5 ? mixHex("#EFE2CF", "#B98C7A", (c - 1) / 4) : mixHex("#B98C7A", "#4A3A58", (c - 5) / 5); }
+function shellPath() { return "M50 90 C22 90 8 66 12 46 C16 24 33 11 50 11 C67 11 84 24 88 46 C92 66 78 90 50 90 Z"; }
+function oysterSVG(o, px, open, extraClass) {
+  const id = "s" + (++SVGID);
+  const s = 0.64 + Math.min(o.size, 10.5) * 0.036;
+  const fill = shellColor(o.color), edge = mixHex(fill, "#1E1420", 0.5);
+  const ringArcs = [];
+  for (let i = 1; i <= o.rings; i++) {
+    const rad = 7 + i * 7.6;
+    ringArcs.push(`<path d="M${50 - rad} 90 A${rad} ${rad} 0 0 1 ${50 + rad} 90" fill="none" stroke="${edge}" stroke-opacity=".55" stroke-width="2"/>`);
+  }
+  let inner;
+  if (!open) {
+    inner = `<defs><clipPath id="${id}c"><path d="${shellPath()}"/></clipPath></defs>
+      <path d="${shellPath()}" fill="${fill}" stroke="${edge}" stroke-width="3"/>
+      <g clip-path="url(#${id}c)">${ringArcs.join("")}</g>
+      <rect x="40" y="84" width="20" height="9" rx="4" fill="${edge}"/>`;
+  } else {
+    inner = `<defs><radialGradient id="${id}n" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#FBF7FF"/><stop offset=".6" stop-color="#DCEAF0"/><stop offset="1" stop-color="#C9B6DA"/></radialGradient>
+      <radialGradient id="${id}p" cx="38%" cy="35%" r="65%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F3ECF8"/><stop offset="1" stop-color="#CDBEDF"/></radialGradient></defs>
+      <path d="M14 44 C18 20 34 8 50 8 C66 8 82 20 86 44 C70 38 30 38 14 44 Z" fill="${fill}" stroke="${edge}" stroke-width="3"/>
+      <path d="M12 56 C14 80 30 92 50 92 C70 92 86 80 88 56 C72 48 28 48 12 56 Z" fill="${fill}" stroke="${edge}" stroke-width="3"/>
+      <ellipse cx="50" cy="64" rx="31" ry="18" fill="url(#${id}n)"/>
+      ${o.pearl ? `<circle cx="50" cy="62" r="11.5" fill="url(#${id}p)" stroke="#B9A5CF" stroke-width="1.5"/><circle cx="46" cy="58" r="3" fill="#fff" opacity=".9"/>` : `<ellipse cx="54" cy="67" rx="3" ry="1.8" fill="#C9B79B"/>`}`;
+  }
+  return `<svg class="oy${extraClass ? " " + extraClass : ""}" viewBox="0 0 100 100" width="${px}" height="${px}" aria-hidden="true" focusable="false"><g transform="translate(50 52) scale(${s}) translate(-50 -52)">${inner}</g></svg>`;
+}
+function bigOysterSVG() {
+  return `<svg viewBox="0 0 100 100" class="giant" aria-hidden="true" focusable="false"><defs><radialGradient id="gG" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#FFF6D8"/><stop offset="1" stop-color="#C9A0DC"/></radialGradient></defs>
+    <path d="${shellPath()}" fill="url(#gG)" stroke="#6E4E85" stroke-width="3"/>${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => { const r = 7 + i * 7.6; return `<path d="M${50 - r} 90 A${r} ${r} 0 0 1 ${50 + r} 90" fill="none" stroke="#6E4E85" stroke-opacity=".35" stroke-width="2"/>`; }).join("")}
+    <rect x="40" y="84" width="20" height="9" rx="4" fill="#6E4E85"/></svg>`;
+}
+const DHOW_SVG = `<svg viewBox="0 0 80 60" class="dhow" aria-hidden="true" focusable="false">
+  <path d="M4 38 L76 38 L66 50 Q40 55 16 50 Z" fill="#8C5A2B" stroke="#4A2C10" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M10 41 H70" stroke="#C9935A" stroke-width="2"/>
+  <line x1="40" y1="38" x2="40" y2="6" stroke="#4A2C10" stroke-width="2.5"/>
+  <path d="M40 6 L14 34 L40 34 Z" fill="#FBF6EA" stroke="#B9A98A" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M42 12 L60 34 L42 34 Z" fill="#F3EAD6" stroke="#B9A98A" stroke-width="2" stroke-linejoin="round"/></svg>`;
+const WEED = c => `<svg viewBox="0 0 30 90" class="weed" aria-hidden="true" focusable="false"><path d="M15 90 C5 70 25 60 13 42 C4 28 22 18 15 2" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/></svg>`;
+const FISH = c => `<svg viewBox="0 0 60 30" class="fish-svg" aria-hidden="true" focusable="false"><ellipse cx="26" cy="15" rx="18" ry="10" fill="${c}"/><path d="M42 15 L58 5 L58 25 Z" fill="${c}"/><circle cx="16" cy="12" r="2.4" fill="#12333F"/></svg>`;
+/* characters */
+function robotSVG(mode, chip) {
+  const on = mode !== "off";
+  let eyes;
+  if (!on) eyes = `<path d="M47 47 H55 M65 47 H73" stroke="#5B7480" stroke-width="3.5" stroke-linecap="round"/>`;
+  else if (mode === "happy") eyes = `<path d="M46 49 Q51 42 56 49 M64 49 Q69 42 74 49" fill="none" stroke="#6FF0F5" stroke-width="3.5" stroke-linecap="round"/>`;
+  else if (mode === "think") eyes = `<circle cx="51" cy="47" r="4.5" fill="#6FF0F5"/><path d="M64 47 H74" stroke="#6FF0F5" stroke-width="3.5" stroke-linecap="round"/>`;
+  else eyes = `<circle cx="51" cy="47" r="5" fill="#6FF0F5"/><circle cx="69" cy="47" r="5" fill="#6FF0F5"/><circle cx="52.5" cy="45.5" r="1.6" fill="#fff"/><circle cx="70.5" cy="45.5" r="1.6" fill="#fff"/>`;
+  const brain = chip
+    ? `<g class="chip"><rect x="52" y="22" width="16" height="11" rx="2.5" fill="#B48CF0" stroke="#5E3FA0" stroke-width="2"/><path d="M55 22 V19 M60 22 V19 M65 22 V19 M55 33 V36 M60 33 V36 M65 33 V36" stroke="#5E3FA0" stroke-width="1.6"/></g>` : "";
+  return `<svg viewBox="0 0 120 120" class="robot r-${mode}" aria-hidden="true" focusable="false">
+    <line x1="60" y1="16" x2="60" y2="7" stroke="#2C6E7A" stroke-width="3"/><circle cx="60" cy="6" r="4.5" fill="${on ? "#FF6B5A" : "#9AAAB0"}" class="ant"/>
+    <path d="M26 70 Q12 72 9 84 M9 84 l-5 -3 M9 84 l1 6" fill="none" stroke="#2C6E7A" stroke-width="4" stroke-linecap="round"/>
+    <path d="M94 70 Q108 72 111 84 M111 84 l5 -3 M111 84 l-1 6" fill="none" stroke="#2C6E7A" stroke-width="4" stroke-linecap="round"/>
+    <rect x="24" y="44" width="72" height="58" rx="26" fill="#F6B526" stroke="#8A5A00" stroke-width="3"/>
+    <rect x="38" y="100" width="14" height="10" rx="3" fill="#2C6E7A"/><rect x="68" y="100" width="14" height="10" rx="3" fill="#2C6E7A"/>
+    <circle cx="60" cy="44" r="29" fill="#CFEFF3" fill-opacity=".92" stroke="#2C6E7A" stroke-width="3"/>
+    ${brain}<rect x="40" y="36" width="40" height="23" rx="10" fill="#12333F"/>${eyes}
+    <circle cx="48" cy="84" r="3.5" fill="#fff" opacity=".8"/><circle cx="60" cy="84" r="3.5" fill="#2AA3A8"/><circle cx="72" cy="84" r="3.5" fill="#FF6B5A"/>
+    ${mode === "think" ? `<text x="98" y="30" font-size="22" font-weight="700" fill="#2C6E7A" font-family="sans-serif">?</text>` : ""}</svg>`;
+}
+const GRANDPA_SVG = `<svg viewBox="0 0 120 120" class="grandpa" aria-hidden="true" focusable="false">
+  <path d="M18 120 Q22 88 60 86 Q98 88 102 120 Z" fill="#F7F7F2" stroke="#B8B8AE" stroke-width="2.5"/>
+  <path d="M28 96 Q26 50 40 32 Q60 12 80 32 Q94 50 92 96 Q84 80 80 60 L40 60 Q36 80 28 96 Z" fill="#FBFBF6" stroke="#B8B8AE" stroke-width="2.5"/>
+  <circle cx="60" cy="58" r="22" fill="#D9A57A" stroke="#9C6A43" stroke-width="2.5"/>
+  <path d="M40 64 Q42 90 60 92 Q78 90 80 64 Q72 74 60 74 Q48 74 40 64 Z" fill="#F4F4EE" stroke="#C9C9BE" stroke-width="2"/>
+  <path d="M50 72 Q60 76 70 72" fill="none" stroke="#9C6A43" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M48 53 Q52 50 56 53 M64 53 Q68 50 72 53" fill="none" stroke="#5A3A22" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M46 47 Q51 44 56 46 M64 46 Q69 44 74 47" fill="none" stroke="#EDEDE6" stroke-width="3" stroke-linecap="round"/>
+  <path d="M36 38 Q60 26 84 38" fill="none" stroke="#1E1E24" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M38 42 Q60 31 82 42" fill="none" stroke="#1E1E24" stroke-width="4" stroke-linecap="round"/></svg>`;
+const DEPTH_ICON = `<svg viewBox="0 0 100 100" class="clue-ic" aria-hidden="true" focusable="false">
+  <path d="M8 18 Q20 10 32 18 T56 18 T80 18 T104 18" fill="none" stroke="#2AA3A8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M50 28 V74" stroke="#0E6077" stroke-width="5" stroke-linecap="round"/><path d="M38 62 L50 76 L62 62" fill="none" stroke="#0E6077" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M10 92 H90" stroke="#C9A86A" stroke-width="6" stroke-linecap="round"/></svg>`;
+
+/* ===== The Legendary Pearl, ages 7–10 (Arabic) ===== */
+(function () {
+  const app = document.getElementById("app");
+  const G = {};
+  const g = (m, f) => (G.gender === "f" ? f : m);
+  const STEPS = [
+    { term: "جمع البيانات", title: "نجمع المحار", plan: "نغطس ونجمع المحار.", learned: "البيانات هي الأمثلة التي يتعلّم منها الذكاء الاصطناعي." },
+    { term: "التصنيف", title: "نفتح المحار ونصنّفه", plan: "نفتح المحار ونضعه في السلة الصحيحة.", learned: "التصنيف يعني أن نكتب الإجابة الصحيحة لكل مثال." },
+    { term: "الخصائص", title: "ماذا سينظر مرجان؟", plan: "نختار ما ينظر إليه مرجان في كل محارة.", learned: "الخصائص هي الأشياء التي ينظر إليها الذكاء الاصطناعي ليقرّر." },
+    { term: "التدريب", title: "مرجان يتعلّم", plan: "مرجان يتعلّم من المحار الذي جمعناه.", learned: "التدريب يعني أن يتعلّم الذكاء الاصطناعي من الأمثلة. مرجان يقارن كل محارة جديدة بأشبه 3 محارات يتذكّرها." },
+    { term: "الاختبار", title: "الاختبار الأول", plan: "نجرّب مرجان على محار لم يره من قبل.", learned: "الاختبار يعني أن نجرّب الذكاء الاصطناعي على أمثلة جديدة لم يرها من قبل." },
+    { term: "التحسين", title: "نُصلح مرجان", plan: "نُصلح أخطاء مرجان ونجعله أذكى.", learned: "نحسّن الذكاء الاصطناعي بأمثلة أكثر تنوّعًا، وتصحيح الأخطاء، واختيار خصائص أفضل." },
+    { term: "الغوصة الكبرى", title: "الغوصة الكبرى", plan: "مرجان يغطس وحده، ونبحث عن اللؤلؤة الأسطورية!", learned: "الذكاء الاصطناعي يساعدنا، لكن القرار الأخير للإنسان." }
+  ];
+  const FEAT = {
+    size: { name: "الحجم", q: "هل المحارة صغيرة أم كبيرة؟", words: ["صغيرة", "متوسطة", "كبيرة"] },
+    rings: { name: "الحلقات", q: "كم حلقة على الصدفة؟", words: ["قليلة", "متوسطة", "كثيرة"] },
+    color: { name: "اللون", q: "هل الصدفة فاتحة أم داكنة؟", words: ["فاتحة", "متوسطة", "داكنة"] },
+    depth: { name: "العمق", q: "هل كان العمق قليلًا أم متوسطًا أم كبيرًا؟", words: ["قليل", "متوسط", "كبير"] }
+  };
+  const SLIDES = [
+    { who: "grandpa", text: () => `مرحبًا يا ${who()}! أنا الجدّ نوّاف، قبطان هذا القارب. غصتُ طوال حياتي في البحر بحثًا عن اللؤلؤ.` },
+    { who: "grandpa", text: () => "هذا الموسم تحتاج قريتنا إلى 10 لآلئ. لكنني كبرت، ولم أعد أستطيع الغوص إلى الأعماق حيث يختبئ أجمل اللؤلؤ." },
+    { who: "robot", act: "power", text: () => `لهذا بنى أهل القرية روبوتًا غوّاصًا اسمه «مرجان». يستطيع أن يغطس إلى الأعماق دون أن يحتاج إلى هواء. ${g("انقر", "انقري")} على مرجان لتشغيله!`, after: () => "مرحبًا! أنا مرجان. أنا جاهز للغوص!" },
+    { who: "robot", face: "think", text: () => "لكن هناك مشكلة: مرجان لا يعرف أي محارة فيها لؤلؤ! لو فتح كل محارة لأضاع بطاريته، وآذى المحار من غير فائدة." },
+    { who: "robot", act: "chip", text: () => `الحل: سنضع في عقل مرجان ذكاءً اصطناعيًا. الذكاء الاصطناعي برنامج يتعلّم من الأمثلة، تمامًا كما ${g("تتعلّم أنت", "تتعلّمين أنتِ")}. ${g("انقر", "انقري")} على الشريحة ${g("لتضعها", "لتضعيها")} في عقله!`, after: () => "شكرًا! لكن… عقلي ما زال فارغًا. لا أعرف شيئًا بعد. أحتاج إلى أمثلة لأتعلّم." },
+    { who: "grandpa", text: () => "ومن أين نأتي بالأمثلة؟ علينا أن نغطس بأنفسنا أولًا، ونجمع المحار من كل الأعماق، ونعلّم مرجان منه. بعد ذلك سيغطس هو وحده!" },
+    { who: "plan" }
+  ];
+  const NEED_NET = 12, NEED_DEEP = 6, BREATH_MS = 25000, TARGET = 12, BATTERY = 4, STREAM = 30, GOAL = 10;
+  const SLOTS = [[8, 62], [20, 78], [31, 60], [43, 82], [55, 64], [67, 80], [79, 61], [91, 77], [14, 90], [26, 68], [38, 92], [50, 72], [62, 92], [74, 70], [86, 90], [96, 64]];
+  let timers = [];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const $ = s => app.querySelector(s);
+  const at = (ms, fn) => { const id = setTimeout(() => { timers = timers.filter(x => x !== id); fn(); }, ms); timers.push(id); return id; };
+  const every = (ms, fn) => { const id = setInterval(fn, ms); timers.push(id); return id; };
+  const clearAll = () => { timers.forEach(id => { clearTimeout(id); clearInterval(id); }); timers = []; };
+  const reduced = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
+  const wordIdx = (f, v) => f === "depth" ? ["low", "medium", "high"].indexOf(bandOf(v)) : f === "rings" ? (v <= 3 ? 0 : v <= 6 ? 1 : 2) : f === "size" ? (v <= 4 ? 0 : v <= 7.5 ? 1 : 2) : (v <= 3 ? 0 : v <= 7 ? 1 : 2);
+  const word = (f, v) => FEAT[f].words[wordIdx(f, v)];
+  const BAND_W = { low: "قليل", medium: "متوسط", high: "كبير" }, BAND_SEA = { low: "عمق قليل", medium: "عمق متوسط · يستهلك هواءً أكثر", high: "عمق كبير · يستهلك أكبر قدر من الهواء" };
+  const bandCount = list => { const c = { low: 0, medium: 0, high: 0 }; list.forEach(o => c[o.band || bandOf(o.depth)]++); return c; };
+  const bandCounts = list => (l => `قليل ${l.low}، متوسط ${l.medium}، كبير ${l.high}`)(bandCount(list));
+  function varietyHTML(list) {
+    const c = bandCount(list), by = (f, i) => list.filter(o => wordIdx(f, o[f]) === i).length;
+    const dep = ["low", "medium", "high"].map(b => `<span class="vchip d-${b}${c[b] >= 6 ? " ok" : ""}">${esc(BAND_S[b])} <b>${c[b]}${c[b] >= 6 ? " ✓" : "/6"}</b></span>`).join("");
+    const grp = f => FEAT[f].words.map((w, i) => `<span class="vchip">${esc(w)} <b>${by(f, i)}</b></span>`).join("");
+    return `<div class="variety" id="variety"><p class="v-t">📊 <b>تنوّع البيانات</b> <span>يتعلّم مرجان أفضل من محار متنوّع: 6 من كل عمق، وبحلقات قليلة وكثيرة.</span></p>
+      <div class="v-row"><span class="v-k">${esc(FEAT.depth.name)}</span>${dep}</div><div class="v-row"><span class="v-k">${esc(FEAT.rings.name)}</span>${grp("rings")}</div></div>`;
+  }
+  const BAND_L = { low: "عمق قليل", medium: "عمق متوسط", high: "عمق كبير" }, BAND_S = { low: "قليل", medium: "متوسط", high: "كبير" }, LOCK_T = "عميق جدًا دون خزان هواء", STEP_L = k => `الخطوة ${k} من 7`;
+  const ROW_Y = { low: [12.5, 28], medium: [45.5, 59], high: [74.5, 88.5] };
+  function layoutBand(list) { ["low", "medium", "high"].forEach(b => { const Lb = list.filter(o => o.band === b), per = Math.ceil(Lb.length / 2) || 1;
+      Lb.forEach((o, i) => { const row = i < per ? 0 : 1, j = row ? i - per : i, n = row ? Lb.length - per : per, st = 68 / Math.max(n, 1);
+        o.x = 27 + st * (j + 0.5) + (row ? st * 0.22 : -st * 0.22) + (((o.id * 37) % 7) - 3) * 0.4; o.y = ROW_Y[b][row]; }); }); return list; }
+  function tagged(o, px, open, cls) { const b = o.band || bandOf(o.depth); return `<span class="oyt${px < 44 ? " sm" : ""}">${oysterSVG(o, px, open, cls)}<span class="dtag d-${b}">${esc(BAND_S[b])}</span></span>`; }
+  function bandsHTML(deepZone) { return `<div class="bands" aria-hidden="true">${["low", "medium", "high"].map(b => `<div class="band b-${b}"><span class="band-l">${esc(BAND_SEA[b])}</span></div>`).join("")}</div>`; }
+  const pairOf = fs => fs.map(f => FEAT[f].name).join(" و");
+  const featPair = () => pairOf(G.feats);
+  const who = () => (G.name.trim() || g("الغوّاص", "الغوّاصة"));
+  const W = {
+    oyster: { one: "محارة واحدة", two: "محارتين", few: "محارات", many: "محارة" },
+    pearl: { one: "لؤلؤة واحدة", two: "لؤلؤتين", few: "لآلئ", many: "لؤلؤة" },
+    time: { one: "مرة واحدة", two: "مرتين", few: "مرات", many: "مرة" }
+  };
+  const cnt = (n, w) => (n === 1 ? W[w].one : n === 2 ? W[w].two : n <= 10 ? `${n} ${W[w].few}` : `${n} ${W[w].many}`);
+
+  function reset(keep) {
+    clearAll();
+    const name = keep ? G.name : "", gender = keep ? G.gender : null;
+    const r = rngFrom((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0);
+    Object.assign(G, {
+      screen: "title", slide: 0, powered: false, chipIn: false, step: 1, name, gender, r,
+      dz: null, net: [], labels: {}, opened: {}, sel: null, feats: [], trained: false, memN: 0, training: false,
+      tryO: null, tryOpen: false, test: testSet(r).sort(() => r() - 0.5), testRes: null, revealN: 0, bestRight: 0, passed: false,
+      deep: [], deepDives: 0, crab: [], open: null, retested: false, dive: null, fin: "oyster", page: 0, msg: "",
+      log: { firstFeats: null, tries: 0, tryRight: 0, firstTest: null, visitedFix: false, featChanged: false, retests: 0, crabCaught: false, bigTries: 0, opened: 0, empties: 0, followed: 0, overrode: 0 }
+    });
+    G.dz = makeDive("shallow", NEED_NET);
+  }
+  function makeDive(zone, need) {
+    return { zone, need, bed: layoutBand(seaBed(zone, G.r, 8)), locked: [], net: [], breath: 100, cost: 0, diving: false, tries: 0 };
+  }
+  const varietyList = dz => (dz.zone === "deep" ? data().concat(dz.net) : dz.net);
+  const data = () => G.net.filter(o => G.labels[o.id]).map(o => Object.assign({}, o, { label: G.labels[o.id] })).concat(G.deep);
+  function changed() { G.passed = false; G.retested = false; }
+
+  /* ---------- shared pieces ---------- */
+  function talk(text, face, whoPic) {
+    const pic = whoPic === "grandpa" ? GRANDPA_SVG : robotSVG(face || "on", true);
+    return `<div class="talk"><div class="talker">${pic}</div><p class="bubble" aria-live="polite">${esc(text)}</p></div>`;
+  }
+  function head(k) { return `<header class="step-head"><p class="step-n">الخطوة ${k} من 7: ${esc(STEPS[k - 1].term)}</p><h2>${esc(STEPS[k - 1].title)}</h2></header>`; }
+  function learned(k) { return `<div class="learned"><b>ماذا تعلّمنا؟</b> ${esc(STEPS[k - 1].learned)}</div>`; }
+  function routeHTML() {
+    const cur = G.step;
+    const items = STEPS.map((s, i) => {
+      const k = i + 1, done = k < cur || cur === 8, now = k === cur;
+      return `<li class="st${done ? " done" : ""}${now ? " now" : ""}"${now ? ' aria-current="step"' : ""}><span class="dot">${done ? "✓" : k}</span><span class="lbl">${esc(s.term)}</span></li>`;
+    }).join("");
+    const p = cur >= 8 ? 1 : (cur - 1) / 6;
+    return `<header class="route"><div class="route-sea"><ol class="stations">${items}</ol>
+      <div class="boat" style="inset-inline-start:calc(18px + (100% - 36px) * ${(0.07 + 0.86 * p).toFixed(3)} - 31px)">${DHOW_SVG}</div></div></header>`;
+  }
+  function seaHTML(dz) {
+    const left = dz.bed.filter(o => !dz.net.includes(o));
+    const deep = dz.zone === "deep", enough = dz.net.length >= dz.need;
+    const oy = left.map(o => `<button class="sea-oy" data-act="grab" data-id="${o.id}" style="inset-inline-start:${o.x}%;top:${o.y}%" aria-label="محارة: ${esc(BAND_L[o.band])}" ${dz.diving ? "" : "disabled"}>${oysterSVG(o, 54)}<span class="dtag d-${o.band}">${esc(BAND_S[o.band])}</span></button>`).join("")
+      + (dz.locked || []).map(o => `<div class="sea-oy locked" style="inset-inline-start:${o.x}%;top:${o.y}%" aria-hidden="true">${oysterSVG(o, 46)}<span class="dtag d-${o.band}">🔒 ${esc(BAND_S[o.band])}</span></div>`).join("");
+    let veil = "";
+    if (!dz.diving) veil = !dz.net.length ? `${g("اضغط", "اضغطي")} «${g("اغطس", "اغطسي")}» ليبدأ ${deep ? "خزان الهواء" : "نفَسك"}` : enough ? (left.length ? `جمعت ${cnt(dz.net.length, "oyster")}. يمكنك أن ${g("تغطس", "تغطسي")} لتجمع${g("", "ي")} المزيد!` : "جمعت كل المحار!") : `${g("تحتاج", "تحتاجين")} إلى محار أكثر. ${g("اغطس", "اغطسي")} مرة أخرى!`;
+    return `<div class="hud"><span class="hud-item">${deep ? "خزان الهواء" : "نفَسك"} <span class="meter"><i id="breathBar" style="width:${dz.breath}%"></i></span></span>
+      <span class="hud-item">المحار في الشبكة: <b id="netCount">${dz.net.length}</b> (${g("تحتاج", "تحتاجين")} ${dz.need} على الأقل)</span></div>
+      <div class="sea ${deep ? "deep" : "shallow"}${dz.diving ? " diving" : ""}">${bandsHTML(deep)}${WEED(deep ? "#1F6F5C" : "#2F8F6B")}${WEED(deep ? "#2A7F68" : "#3BA37A")}${WEED(deep ? "#1F6F5C" : "#2F8F6B")}
+        <div class="fish f1">${FISH(deep ? "#7FD1C9" : "#F6B526")}</div><div class="fish f2">${FISH("#FF8E72")}</div>
+        ${deep ? `<div class="buddy">${robotSVG("on", true)}</div>` : ""}${oy}${veil ? `<div class="sea-veil">${esc(veil)}</div>` : ""}</div>
+      <div class="net-tray" id="netTray"><b>شبكتك:</b>${dz.net.map(o => tagged(o, 34)).join("")}</div>${varietyHTML(varietyList(dz))}`;
+  }
+  function diveButtons(dz, nextBtn) {
+    const left = dz.bed.length - dz.net.length;
+    if (dz.diving) return `<button class="btn" data-act="surface">${g("اصعد", "اصعدي")} إلى السطح</button>`;
+    const again = left ? `<button class="btn${dz.net.length >= dz.need ? "" : " primary big"}" data-act="dive">${dz.tries ? g("اغطس مرة أخرى", "اغطسي مرة أخرى") : g("اغطس الآن", "اغطسي الآن")}</button>` : "";
+    return again + (dz.net.length >= dz.need ? nextBtn : "");
+  }
+
+  /* ---------- title + story ---------- */
+  function titleHTML() {
+    return `<section class="hero"><div class="hero-sea">${WEED("#2F8F6B")}${WEED("#3BA37A")}<div class="fish f1">${FISH("#F6B526")}</div><div class="fish f2">${FISH("#FF8E72")}</div>
+      <div class="hero-boat">${DHOW_SVG}</div><div class="hero-pearl"></div></div>
+      <div class="hero-copy"><h1>اللؤلؤة الأسطورية</h1><p class="sub">قصة تفاعلية: نعلّم روبوتًا غوّاصًا بالذكاء الاصطناعي</p>
+      <div class="who-box"><label class="name-field"><span>ما اسمك؟</span><input id="nameInput" type="text" maxlength="30" autocomplete="off" placeholder="اكتب اسمك هنا" value="${esc(G.name)}"></label>
+      <fieldset class="gender"><legend>من أنت في هذه الرحلة؟</legend>
+        <button type="button" class="g-btn${G.gender === "m" ? " on" : ""}" data-act="gender" data-v="m" aria-pressed="${G.gender === "m"}">الغوّاص</button>
+        <button type="button" class="g-btn${G.gender === "f" ? " on" : ""}" data-act="gender" data-v="f" aria-pressed="${G.gender === "f"}">الغوّاصة</button></fieldset></div>
+      <button class="btn primary big" data-act="story" ${G.gender ? "" : "disabled"}>لنبدأ القصة</button>
+      ${G.gender ? "" : `<p class="note">لنبدأ، نحتاج أن نعرف: غوّاص أم غوّاصة؟</p>`}</div></section>`;
+  }
+  function storyHTML() {
+    const s = SLIDES[G.slide], last = G.slide === SLIDES.length - 1;
+    const dots = SLIDES.map((_, i) => `<i class="${i === G.slide ? "on" : ""}"></i>`).join("");
+    let scene, text = "", canNext = true;
+    if (s.who === "plan") {
+      scene = `<div class="plan"><h2>رحلتنا في 7 خطوات</h2><ol class="plan-list">${STEPS.map(x => `<li><b>${esc(x.term)}:</b> ${esc(x.plan)}</li>`).join("")}</ol>
+        <p class="plan-go">${g("هل أنت مستعد", "هل أنتِ مستعدة")} يا ${esc(who())}؟</p></div>`;
+    } else {
+      let pic;
+      if (s.who === "grandpa") pic = `<div class="char big">${GRANDPA_SVG}</div>${G.slide === 5 ? `<div class="char small">${robotSVG("on", true)}</div>` : ""}`;
+      else if (s.act === "power") { pic = `<button class="char big robot-btn${G.powered ? " lit" : ""}" data-act="power" aria-label="${g("شغّل", "شغّلي")} مرجان">${robotSVG(G.powered ? "happy" : "off", false)}</button>`; canNext = G.powered; }
+      else if (s.act === "chip") { pic = `<div class="char big">${robotSVG(G.chipIn ? "happy" : "on", G.chipIn)}</div>${G.chipIn ? "" : `<button class="chip-btn" data-act="chip" aria-label="${g("ضع", "ضعي")} شريحة الذكاء الاصطناعي في عقل مرجان"><span class="chip-ic"></span><span>ذكاء اصطناعي</span></button>`}`; canNext = G.chipIn; }
+      else pic = `<div class="char big">${robotSVG(s.face || "on", false)}</div>`;
+      const done = (s.act === "power" && G.powered) || (s.act === "chip" && G.chipIn);
+      scene = `<div class="scene">${pic}</div>`;
+      text = `<p class="bubble story-bubble" aria-live="polite">${esc(done ? s.after() : s.text())}</p>`;
+    }
+    return `<section class="story"><div class="story-card">${scene}${text}</div>
+      <div class="story-nav"><button class="btn" data-act="prevSlide" ${G.slide ? "" : "disabled"}>السابق</button><span class="dots" aria-hidden="true">${dots}</span>
+      ${last ? `<button class="btn primary big" data-act="begin">هيا نغطس!</button>` : `<button class="btn primary" data-act="nextSlide" ${canNext ? "" : "disabled"}>التالي</button>`}</div></section>`;
+  }
+
+  /* ---------- step 1 ---------- */
+  function step1() {
+    const dz = G.dz, enough = dz.net.length >= NEED_NET;
+    const say = enough && !dz.diving ? `رائع! ${g("جمعت", "جمعتِ")} ${cnt(dz.net.length, "oyster")}. ${g("انظر", "انظري")} إلى لوحة التنوّع: هل ينقص نوع ما؟ ${g("اغطس", "اغطسي")} مرة أخرى ${g("لتجمع", "لتجمعي")} المزيد، أو لننتقل إلى فتح المحار.`
+      : `عقلي ما زال فارغًا! ${g("انقر", "انقري")} على المحار ${g("لتجمعه", "لتجمعيه")} قبل أن ينفد هواؤك. ${g("أحضر", "أحضري")} لي 12 محارة على الأقل، ومن أنواع مختلفة قدر الإمكان: من كل عمق، وبحلقات قليلة وكثيرة. المحار الأعمق يستهلك هواءً أكثر!`;
+    return `${head(1)}${talk(say)}${seaHTML(dz)}
+      <div class="actions">${diveButtons(dz, `<button class="btn primary big" data-act="next">التالي: نفتح المحار</button>`)}</div>${enough && !dz.diving ? learned(1) : ""}`;
+  }
+  function startDive() {
+    const dz = G.dz; if (!dz || dz.diving) return;
+    dz.diving = true; dz.breath = 100; dz.cost = 0; dz.tries++; G.msg = ""; render();
+    const t0 = Date.now();
+    every(100, () => {
+      dz.breath = Math.max(0, 100 - (Date.now() - t0) / BREATH_MS * 100 - (dz.cost || 0));
+      const b = $("#breathBar"); if (b) b.style.width = dz.breath + "%";
+      if (dz.breath <= 0) endDive();
+    });
+  }
+  function endDive() { clearAll(); if (G.dz) G.dz.diving = false; render(); }
+  function grab(id) {
+    const dz = G.dz; if (!dz || !dz.diving) return;
+    const o = dz.bed.find(x => x.id === id); if (!o || dz.net.includes(o)) return;
+    dz.net.push(o); if (dz.zone === "shallow") G.net = dz.net;
+    const el = app.querySelector(`[data-act="grab"][data-id="${id}"]`);
+    if (el) { el.classList.add("grabbed"); el.disabled = true; setTimeout(() => el.remove(), 450); }
+    const c = $("#netCount"); if (c) c.textContent = dz.net.length;
+    const t = $("#netTray"); if (t) t.insertAdjacentHTML("beforeend", tagged(o, 34));
+    dz.cost = (dz.cost || 0) + ({ low: 0, medium: 5, high: 10 }[o.band] || 0);
+    const v = $("#variety"); if (v) v.outerHTML = varietyHTML(varietyList(dz));
+    if (dz.net.length === dz.bed.length) endDive();
+  }
+
+  /* ---------- step 2 ---------- */
+  function step2() {
+    const tray = G.net.filter(o => !G.labels[o.id]);
+    const trayHTML = tray.map(o => `<button class="tray-oy${G.opened[o.id] ? " open" : ""}${G.sel === o.id ? " sel" : ""}" data-act="oy" data-id="${o.id}" aria-label="${G.opened[o.id] ? (o.pearl ? "محارة فيها لؤلؤة" : "محارة فارغة") : "محارة مغلقة"}">${tagged(o, 80, !!G.opened[o.id])}</button>`).join("");
+    const basket = v => G.net.filter(o => G.labels[o.id] === v).map(o => `<button class="mini" data-act="unlabel" data-id="${o.id}" aria-label="${g("أعدها", "أعيديها")}">${tagged(o, 36, true)}</button>`).join("");
+    const done = !tray.length;
+    let say = `${g("افتح", "افتحي")} كل محارة بالنقر عليها. إن وجدت لؤلؤة ${g("ضعها", "ضعيها")} في سلة اللؤلؤ، وإن كانت فارغة ${g("ضعها", "ضعيها")} في السلة الفارغة. هكذا ${g("تخبرني", "تخبرينني")} بالإجابة الصحيحة.`;
+    if (G.msg) say = G.msg;
+    else if (G.sel && !done) { const o = G.net.find(x => x.id === G.sel); say = o.pearl ? `لؤلؤة! ${g("انقر", "انقري")} على «سلة اللؤلؤ» ${g("لتضعها", "لتضعيها")} فيها.` : `فارغة. ${g("انقر", "انقري")} على «السلة الفارغة» ${g("لتضعها", "لتضعيها")} فيها.`; }
+    if (done) say = "شكرًا! الآن أعرف الإجابة الصحيحة لكل محارة.";
+    return `${head(2)}${talk(say)}
+      <div class="tray">${trayHTML || `<p class="empty-note">صنّفت كل المحار!</p>`}</div>
+      <div class="baskets">
+        <div class="basket pearl" data-act="basket" data-v="pearl" id="bPearl"><button class="b-title" data-act="basket" data-v="pearl">سلة اللؤلؤ</button><span class="b-items">${basket("pearl")}</span></div>
+        <div class="basket empty" data-act="basket" data-v="empty" id="bEmpty"><button class="b-title" data-act="basket" data-v="empty">السلة الفارغة</button><span class="b-items">${basket("empty")}</span></div>
+      </div><p class="progress">صنّفت ${G.net.length - tray.length} من ${G.net.length}</p>
+      <div class="actions"><button class="btn primary big" data-act="next" ${done ? "" : "disabled"}>التالي: نختار ما ينظر إليه مرجان</button></div>${done ? learned(2) : ""}`;
+  }
+  function dropIn(v) {
+    if (!G.sel || !G.opened[G.sel]) { G.msg = `${g("افتح", "افتحي")} محارة أولًا بالنقر عليها.`; render(); return; }
+    G.labels[G.sel] = v; G.sel = null; G.msg = ""; render();
+  }
+
+  /* ---------- clue cards ---------- */
+  function clueIcon(f) {
+    if (f === "depth") return DEPTH_ICON;
+    const a = { size: 6, rings: 5, color: 4, depth: 2 }, b = Object.assign({}, a);
+    if (f === "size") { a.size = 1; b.size = 10; } if (f === "rings") { a.rings = 2; b.rings = 9; a.size = b.size = 8; } if (f === "color") { a.color = 1; b.color = 10; }
+    return `<span class="pair">${oysterSVG(a, 46)}${oysterSVG(b, 46)}</span>`;
+  }
+  function clueCards() {
+    return `<div class="clues-grid">${FEATS.map(f => `<button class="clue-card${G.feats.includes(f) ? " on" : ""}" data-act="feat" data-f="${f}" aria-pressed="${G.feats.includes(f)}">
+      <span class="clue-pic">${clueIcon(f)}</span><span class="clue-name">${esc(FEAT[f].name)}</span><span class="clue-q">${esc(FEAT[f].q)}</span>
+      ${G.feats.includes(f) ? `<span class="tick">✓</span>` : ""}</button>`).join("")}</div>`;
+  }
+  function toggleFeat(f) {
+    if (G.feats.includes(f)) G.feats = G.feats.filter(x => x !== f);
+    else { G.feats = G.feats.concat(f); if (G.feats.length > 2) G.feats = G.feats.slice(1); }
+    G.tryO = null;
+    if (G.step === 6) { changed(); G.log.featChanged = true; G.msg = G.feats.length === 2 ? `سأنظر الآن إلى ${featPair()}. ${g("اختبرني", "اختبريني")} لنرى!` : `${g("اختر", "اختاري")} شيئًا آخر لأنظر إليه.`; }
+    render();
+  }
+  function step3() {
+    const pearls = G.net.filter(o => G.labels[o.id] === "pearl"), empties = G.net.filter(o => G.labels[o.id] === "empty");
+    const row = list => list.map(o => tagged(o, 54)).join("") || `<span class="none">لا يوجد</span>`;
+    const two = G.feats.length === 2;
+    return `${head(3)}${talk(two ? `سأنظر إلى ${featPair()} في كل محارة!` : `لا أستطيع أن أنظر إلى كل شيء. ${g("اختر", "اختاري")} لي شيئين فقط أنظر إليهما. تلميح: ${g("انظر", "انظري")} إلى محارك أولًا. ما الذي يميّز محار اللؤلؤ عن المحار الفارغ؟`)}
+      <div class="observe"><div class="obs-row"><b>محار فيه لؤلؤ</b><div class="obs-oys">${row(pearls)}</div></div>
+      <div class="obs-row"><b>محار فارغ</b><div class="obs-oys">${row(empties)}</div></div></div>
+      ${clueCards()}<p class="progress">اخترت ${G.feats.length} من 2</p>
+      <div class="actions"><button class="btn primary big" data-act="next" ${two ? "" : "disabled"}>التالي: مرجان يتعلّم</button></div>${two ? learned(3) : ""}`;
+  }
+
+  /* ---------- step 4 ---------- */
+  function step4() {
+    const rows = data();
+    const mem = rows.map((o, i) => `<span class="mem${i < G.memN ? " in" : ""}">${tagged(o, 34)}<i class="${o.label}"></i></span>`).join("");
+    let say = `${g("اضغط", "اضغطي")} «${g("ابدأ", "ابدئي")} التدريب» لأحفظ كل المحار الذي ${g("صنّفته", "صنّفتِه")} في ذاكرتي.`;
+    if (G.training) say = "أحفظ المحار… محارة بعد محارة.";
+    if (G.trained) say = `حفظت كل المحار! ${g("أرِني", "أريني")} محارة جديدة: سأبحث في ذاكرتي عن أشبه 3 محارات بها. إن كان في أغلبها لؤلؤ قلت: فيها لؤلؤة!`;
+    return `${head(4)}${talk(say, G.training ? "think" : G.trained ? "happy" : "on")}
+      <div class="brain"><div class="brain-robot">${robotSVG(G.trained ? "happy" : "on", true)}</div><div class="memory"><b>ذاكرة مرجان (${Math.min(G.memN, rows.length)} من ${rows.length})</b><div class="mem-grid">${mem}</div>
+      <p class="mem-key"><i class="pearl"></i> فيها لؤلؤ <i class="empty"></i> فارغة</p></div></div>
+      ${G.trained ? tryHTML() : ""}
+      <div class="actions">${G.trained ? `<button class="btn" data-act="try">${g("أرِ", "أري")} مرجان محارة جديدة</button><button class="btn primary big" data-act="next">التالي: الاختبار الأول</button>` : `<button class="btn primary big" data-act="train" ${G.training ? "disabled" : ""}>${g("ابدأ", "ابدئي")} التدريب</button>`}</div>
+      ${G.trained ? learned(4) : ""}`;
+  }
+  function tryHTML() {
+    if (!G.tryO) return "";
+    const o = G.tryO, k = knn(o, data(), G.feats, 3), open = k.votes >= 2, right = open === o.pearl;
+    const tags = x => G.feats.map(f => `<span class="tag">${esc(FEAT[f].name)}: ${esc(word(f, x[f]))}</span>`).join("");
+    return `<div class="try"><div class="try-new"><b>محارة جديدة</b>${tagged(o, 96, G.tryOpen)}<div class="tags">${tags(o)}</div></div>
+      <div class="try-nb"><b>أشبه 3 محارات في ذاكرتي</b><div class="nb-row">${k.nb.map(n => `<div class="nb">${tagged(n.d, 52)}<span class="badge ${n.d.label}">${n.d.label === "pearl" ? "لؤلؤ" : "فارغة"}</span><div class="tags">${tags(n.d)}</div></div>`).join("")}</div>
+      <p class="guess">${k.votes} من 3 فيها لؤلؤ، إذن أظن أنها: <b class="${open ? "go" : "no"}">${open ? "فيها لؤلؤة!" : "فارغة."}</b></p>
+      ${G.tryOpen ? `<p class="verdict ${right ? "good" : "bad"}">${right ? "✓ أصاب مرجان!" : "✗ أخطأ مرجان هذه المرة."}</p>` : `<button class="btn" data-act="tryOpen">${g("افتحها", "افتحيها")} لنرى</button>`}</div></div>`;
+  }
+  function train() {
+    G.training = true; G.memN = 0; render();
+    const n = data().length, ms = reduced() ? 40 : 220;
+    for (let i = 1; i <= n; i++) at(i * ms, () => { G.memN = i; const m = app.querySelectorAll(".mem")[i - 1]; if (m) m.classList.add("in"); const t = $(".memory b"); if (t) t.textContent = `ذاكرة مرجان (${i} من ${n})`; });
+    at(n * ms + 300, () => { G.training = false; G.trained = true; G.tryO = oyster("shallow", G.r); G.tryOpen = false; render(); });
+  }
+
+  /* ---------- step 5 + retest ---------- */
+  function runTest() {
+    const r = accuracy(G.test, data(), G.feats, 2); G.testRes = r; G.bestRight = Math.max(G.bestRight, r.right); G.passed = r.right >= TARGET && Object.values(wrongBy()).every(w => w <= 1);
+    if (G.log.firstTest == null) G.log.firstTest = r.right;
+    return r;
+  }
+  function testCards(n) {
+    const rows = data();
+    return `<div class="tests">${G.test.map((o, i) => {
+      const shown = i < n, open = knn(o, rows, G.feats, 3).votes >= 2, right = open === o.pearl;
+      return `<div class="tcard${shown ? (right ? " right" : " wrong") : ""}">${tagged(o, 58, shown)}
+        <span class="t-say">${shown ? (open ? "قال: فيها لؤلؤة" : "قال: فارغة") : "…"}</span><span class="t-mark">${shown ? (right ? "✓" : "✗") : ""}</span></div>`;
+    }).join("")}</div>`;
+  }
+  function scoreRow(r) {
+    const N = G.test.length;
+    return `<div class="score"><span class="score-n">${r.right} من ${N}</span><span class="score-icons" aria-hidden="true">${Array.from({ length: N }, (_, i) => `<i class="${i < r.right ? "ok" : "x"}">${i < r.right ? "✓" : "✗"}</i>`).join("")}</span></div>${mistakesRow()}`;
+  }
+  function wrongBy() { const rows = data(), w = { low: 0, medium: 0, high: 0 }; G.test.forEach(t => { if ((knn(t, rows, G.feats, 3).votes >= 2) !== t.pearl) w[t.band]++; }); return w; }
+  function mistakesRow() { const w = wrongBy(); return `<p class="by-depth">الأخطاء حسب العمق: ${["low", "medium", "high"].map(b => `<span class="dtag-in d-${b}">${esc(BAND_S[b])}</span> <b>${w[b]}</b>`).join(" · ")}</p>`; }
+  function diag() {
+    if (crabLeft()) return `السلطعون ما زال يخبّئ محارًا في السلة الخطأ! ${g("جرّب", "جرّبي")} المهمة 2.`;
+    if (G.feats.length < 2) return `${g("اختر", "اختاري")} شيئين أنظر إليهما في المهمة 3.`;
+    const rows = data(), w = wrongBy();
+    const worst = ["low", "medium", "high"].map(b => ({ b, w: w[b], n: rows.filter(o => (o.band || bandOf(o.depth)) === b).length })).sort((x, y) => y.w - x.w || x.n - y.n)[0];
+    if (worst.w >= 2 && worst.n < 6) return `${worst.w} من أخطائي كانت في محار ${BAND_L[worst.b]}، ${worst.n ? "ولم أتعلّم إلا من " + cnt(worst.n, "oyster") + " من هناك" : "ولم أتعلّم من أي محارة من هناك"}. ${g("أحضر", "أحضري")} لي المزيد من محار ${BAND_L[worst.b]}!`;
+    if (!G.feats.includes("rings")) return `أنا لا أنظر إلى الحلقات، مع أنها أفضل دليل على عمر المحارة. ${g("غيّر", "غيّري")} ما أنظر إليه في المهمة 3.`;
+    if (G.feats.includes("color")) return `كل المحار باللون نفسه، فاللون لا يخبرني بشيء. ${g("جرّب", "جرّبي")} دليلًا آخر في المهمة 3.`;
+    if (G.feats.includes("size")) return `كل المحار بالحجم نفسه، فالحجم لا يخبرني بشيء. ${g("جرّب", "جرّبي")} دليلًا آخر في المهمة 3.`;
+    if (!G.feats.includes("depth")) return `عدد الحلقات نفسه يعني شيئًا مختلفًا في كل عمق، فأحتاج إلى معرفة العمق. ${g("جرّب", "جرّبي")} أن ${g("تجعلني", "تجعليني")} أنظر إلى «العمق» في المهمة 3.`;
+    return `أحتاج إلى أمثلة أكثر: محار بحلقات قليلة وكثيرة من كل عمق. ${g("اغطس", "اغطسي")} مرة أخرى في المهمة 1!`;
+  }
+  function step5() {
+    const N = G.test.length, done = G.revealN >= N, r = G.testRes;
+    let say = `سأغطس وحدي لأول مرة. هنا ${N} محارة من كل الأعماق لم أرها من قبل. هل سأصيب؟`, face = "on", after = "";
+    if (done) {
+      if (G.passed) { say = `أصبت في ${r.right} من ${N}! أنا جاهز للغوصة الكبرى.`; face = "happy"; after = `<div class="actions"><button class="btn" data-act="toFix">أريد أن أجعله أذكى</button><button class="btn primary big" data-act="toDive">إلى الغوصة الكبرى</button></div>`; }
+      else { say = (r.right >= TARGET ? `أصبت في ${r.right} من ${N}، لكن يُسمح لي بخطأ واحد على الأكثر في كل عمق. ${diag()}` : `أصبت في ${r.right} من ${N}، وأحتاج إلى ${TARGET} على الأقل، وبخطأ واحد على الأكثر في كل عمق. ${diag()}`); face = "think"; after = `<div class="actions"><button class="btn primary big" data-act="toFix">التالي: لنُصلح مرجان</button></div>`; }
+    }
+    return `${head(5)}${talk(say, face)}${testCards(G.revealN)}${done ? scoreRow(r) : ""}
+      ${G.revealN === 0 ? `<div class="actions"><button class="btn primary big" data-act="runTest">${g("ابدأ", "ابدئي")} الاختبار</button></div>` : ""}${after}${done ? learned(5) : ""}`;
+  }
+  function animateTest() {
+    runTest(); G.revealN = 0; render();
+    const ms = reduced() ? 60 : 300, N = G.test.length;
+    for (let i = 1; i <= N; i++) at(i * ms, () => { G.revealN = i; if (i < N) { const box = $(".tests"); if (box) box.outerHTML = testCards(i); } else render(); });
+  }
+
+  /* ---------- step 6 ---------- */
+  function crabLeft() { return G.crab.filter(o => o.label !== (o.pearl ? "pearl" : "empty")).length; }
+  function fixHint() { return diag(); }
+  function step6() {
+    const N = G.test.length, m1done = G.deepDives > 0, m2done = m1done && !crabLeft();
+    let say = `لنُصلحني معًا! ${g("استخدم", "استخدمي")} المهام، ثم ${g("اختبرني", "اختبريني")} مرة أخرى. لأغطس في البحر كله، أحتاج إلى ${TARGET} من ${N}، وبخطأ واحد على الأكثر في كل عمق.`, face = "on";
+    if (G.msg) say = G.msg;
+    else if (G.retested && G.testRes) {
+      if (G.passed) { say = `أصبت في ${G.testRes.right} من ${N}! أنا جاهز للغوصة الكبرى. ويمكنك أن ${g("تستمر", "تستمري")} في تحسيني إن ${g("أردت", "أردتِ")}.`; face = "happy"; }
+      else { say = `أصبت في ${G.testRes.right} من ${N}. ${diag()}`; face = "think"; }
+    } else if (G.passed) { say = `أنا جاهز للغوصة الكبرى، لكن يمكنك أن ${g("تجعلني", "تجعليني")} أذكى إن ${g("أردت", "أردتِ")}.`; face = "happy"; }
+    const card = (key, n, title, desc, status, body, locked) => `<article class="mission${status ? " done" : ""}${locked ? " locked" : ""}">
+      <button class="m-head" data-act="mission" data-m="${key}" ${locked ? "disabled" : ""} aria-expanded="${G.open === key}"><span class="m-n">${status ? "✓" : n}</span><span class="m-t"><b>${esc(title)}</b><span>${esc(desc)}</span></span><span class="m-arrow" aria-hidden="true">${G.open === key ? "▴" : "▾"}</span></button>
+      ${G.open === key && !locked ? `<div class="m-body">${body()}</div>` : ""}</article>`;
+    return `${head(6)}${talk(say, face)}
+      <div class="missions">
+      ${card("m1", 1, `${g("اغطس", "اغطسي")} لتنويع البيانات`, m1done ? `${g("أضفت", "أضفتِ")} ${cnt(G.deep.length, "oyster")}. ${g("انظر", "انظري")} إلى لوحة التنوّع، ${g("واغطس", "واغطسي")} مرة أخرى إن نقص شيء.` : `${g("اجمع", "اجمعي")} أنواع المحار التي تنقص مرجان. لوحة التنوّع تُظهر ما تعلّم منه.`, m1done, m1Body, false)}
+      ${card("m2", 2, `${g("ابحث", "ابحثي")} عن عمل السلطعون`, m2done ? "كل محارة في سلتها الصحيحة." : m1done ? `سلطعون مشاكس بدّل مكان محارتين. ${g("أعِد", "أعيدي")} كل محارة إلى سلتها الصحيحة.` : "تُفتح هذه المهمة بعد غوصتك التالية.", m2done, m2Body, !m1done)}
+      ${card("m3", 3, `${g("راجع", "راجعي")} ما ينظر إليه مرجان`, G.feats.length === 2 ? `ينظر الآن إلى: ${featPair()}. يمكنك أن ${g("تغيّر", "تغيّري")} ذلك متى ${g("شئت", "شئتِ")}.` : `${g("اختر", "اختاري")} شيئين لينظر إليهما مرجان.`, false, m3Body, false)}
+      </div>
+      <div class="retest">${G.retested && G.testRes ? scoreRow(G.testRes) : ""}
+      <div class="actions"><button class="btn primary big" data-act="retest" ${G.feats.length === 2 && !(G.dz && G.dz.diving) ? "" : "disabled"}>${g("اختبر", "اختبري")} مرجان مرة أخرى</button>
+      ${G.passed ? `<button class="btn primary big" data-act="toDive">إلى الغوصة الكبرى</button>` : ""}</div></div>${G.passed ? learned(6) : ""}`;
+  }
+  function m1Body() {
+    const dz = G.dz;
+    if (!dz || dz.zone !== "deep") return `${varietyHTML(data())}<div class="actions"><button class="btn primary" data-act="deepStart">${G.deepDives ? g("اغطس مرة أخرى", "اغطسي مرة أخرى") : g("اغطس", "اغطسي")}</button></div>`;
+    return `${seaHTML(dz)}<div class="actions">${diveButtons(dz, `<button class="btn primary" data-act="deepDone">${g("أنهِ", "أنهي")} الغوصة وافتح${g("", "ي")} المحار</button>`)}</div>`;
+  }
+  function finishDeep() {
+    const dz = G.dz; if (!dz || dz.zone !== "deep" || dz.diving || dz.net.length < dz.need) return;
+    const batch = dz.net.map(o => Object.assign(o, { label: o.pearl ? "pearl" : "empty" }));
+    G.deepDives++;
+    if (G.deepDives === 1) {
+      const p = batch.find(o => o.label === "pearl"), e = batch.find(o => o.label === "empty");
+      if (p) { p.label = "empty"; G.crab.push(p); } if (e) { e.label = "pearl"; G.crab.push(e); }
+      G.msg = `فتحتُ المحار على القارب ووضعته في السلال… لكن سلطعونًا مشاكسًا تسلّل وبدّل مكان محارتين! ${g("افتح", "افتحي")} المهمة 2.`;
+      G.open = "m2";
+    } else { G.msg = `جمعنا ${cnt(batch.length, "oyster")} جديدة. ${g("اختبرني", "اختبريني")} مرة أخرى!`; G.open = null; }
+    G.deep = G.deep.concat(batch); G.dz = null; changed();
+    render();
+  }
+  function m2Body() {
+    const group = v => G.deep.filter(o => o.label === v).map(o => `<button class="crab-oy" data-act="crabFix" data-id="${o.id}" aria-label="${o.pearl ? "محارة فيها لؤلؤة" : "محارة فارغة"}">${tagged(o, 52, true)}</button>`).join("");
+    return `<p class="m-tip">${g("انظر", "انظري")} جيدًا داخل كل سلة: هل ${g("ترى", "ترين")} محارة في السلة الخطأ؟ ${g("انقر", "انقري")} عليها ${g("لتعيدها", "لتعيديها")}.</p>
+      <div class="baskets small"><div class="basket pearl"><span class="b-title static">سلة اللؤلؤ</span><span class="b-items">${group("pearl")}</span></div>
+      <div class="basket empty"><span class="b-title static">السلة الفارغة</span><span class="b-items">${group("empty")}</span></div></div>
+      <p class="progress">أصلحت ${G.crab.length - crabLeft()} من ${G.crab.length}</p>`;
+  }
+  function crabFix(id) {
+    const o = G.deep.find(x => x.id === id); if (!o) return;
+    const truth = o.pearl ? "pearl" : "empty";
+    if (o.label !== truth) {
+      o.label = truth; changed();
+      if (crabLeft()) G.msg = `${g("أحسنت", "أحسنتِ")}! وجدت واحدة. ${g("ابحث", "ابحثي")} عن الأخرى.`;
+      else { G.log.crabCaught = true; G.msg = `أمسكت بعمل السلطعون! كل محارة في مكانها الصحيح الآن. ${g("اختبرني", "اختبريني")} مرة أخرى.`; }
+    } else G.msg = "هذه في مكانها الصحيح.";
+    render();
+  }
+  function m3Body() { return `<p class="m-tip">${esc(fixHint())}</p>${clueCards()}<p class="progress">اخترت ${G.feats.length} من 2</p>`; }
+
+  /* ---------- step 7 ---------- */
+  function step7() {
+    const d = G.dive;
+    if (!d) return `${head(7)}${talk(`الآن سأغطس وحدي في البحر كله، ${g("وأنت قائد القارب", "وأنتِ قائدة القارب")}. سأريك كل محارة وأقول رأيي، ${g("وأنت تقرّر", "وأنتِ تقرّرين")}. كل محارة فارغة أفتحها تستهلك جزءًا من بطاريتي، ولديّ 4 أجزاء فقط.`)}
+      <div class="sea deep calm">${WEED("#1F6F5C")}${WEED("#2A7F68")}<div class="buddy">${robotSVG("happy", true)}</div></div>
+      <div class="actions"><button class="btn" data-act="toFix">${g("عُد", "عودي")} إلى التحسين</button><button class="btn primary big" data-act="startBig">انطلق يا مرجان!</button></div>`;
+    if (d.over) return `${head(7)}${talk(`${d.reason === "battery" ? "نفدت بطاريتي!" : "انتهى المحار!"} جمعنا ${d.pearls} من ${GOAL} لآلئ. يمكننا أن نحاول مرة أخرى، أو أن ${g("تُصلحني", "تُصلحيني")} أكثر.`, "think")}
+      <div class="actions"><button class="btn" data-act="toFix">${g("عُد", "عودي")} إلى التحسين</button><button class="btn primary big" data-act="startBig">${g("حاول", "حاولي")} مرة أخرى</button></div>`;
+    const o = d.stream[d.idx], k = knn(o, data(), G.feats, 3), open = k.votes >= 2;
+    const pearls = Array.from({ length: GOAL }, (_, i) => `<i class="pp${i < d.pearls ? " got" : ""}"></i>`).join("");
+    const bat = Array.from({ length: BATTERY }, (_, i) => `<i class="cell${i < d.battery ? "" : " gone"}"></i>`).join("");
+    let say;
+    if (d.phase === "reveal") say = d.last === "pearl" ? `لؤلؤة! ${g("أحسنت يا قائد", "أحسنتِ يا قائدة")}!` : d.last === "empty" ? "فارغة… استهلكتُ جزءًا من بطاريتي." : "حسنًا، تركناها.";
+    else say = `${open ? "أظن أن فيها لؤلؤة. هل أفتحها؟" : "أظن أنها فارغة. هل نتركها؟"} (${k.votes} من أشبه 3 محارات فيها لؤلؤ)`;
+    return `<h2 class="sr-only">الغوصة الكبرى</h2>
+      <div class="hud"><span class="hud-item">اللآلئ <span class="pearls" aria-label="${d.pearls} من ${GOAL}">${pearls}</span></span>
+      <span class="hud-item">بطارية مرجان <span class="battery" aria-label="${d.battery} من ${BATTERY}">${bat}</span></span><span class="hud-item">المحارة ${d.idx + 1} من ${STREAM}</span></div>
+      <div class="sea deep big-sea">${bandsHTML(true)}<div class="buddy">${robotSVG(d.phase === "reveal" && d.last === "pearl" ? "happy" : "on", true)}</div>
+        <div class="drift${d.phase === "reveal" ? " revealed" : ""}" style="top:${{ low: 20, medium: 52, high: 80 }[o.band || bandOf(o.depth)]}%">${oysterSVG(o, 110, d.phase === "reveal" && d.last !== "skip")}<span class="dtag d-${o.band || bandOf(o.depth)}">${esc(BAND_S[o.band || bandOf(o.depth)])}</span></div></div>
+      ${talk(say, open ? "happy" : "think")}
+      <div class="tags center">${G.feats.map(f => `<span class="tag">${esc(FEAT[f].name)}: ${esc(word(f, o[f]))}</span>`).join("")}</div>
+      ${d.phase === "reveal" ? "" : `<div class="actions center"><button class="btn big" data-act="skipOy">لا، اتركها</button><button class="btn primary big" data-act="openOy">نعم، افتحها</button></div>`}`;
+  }
+  function startBig() { clearAll(); G.log.bigTries++; Object.assign(G.log, { opened: 0, empties: 0, followed: 0, overrode: 0 }); G.dive = { stream: seaBed("deep", G.r, STREAM / 3).sort(() => G.r() - 0.5), idx: 0, battery: BATTERY, pearls: 0, phase: "show", last: "", over: false, reason: "" }; render(true); }
+  function choose(c) {
+    const d = G.dive; if (!d || d.phase !== "show") return;
+    const o = d.stream[d.idx], advice = knn(o, data(), G.feats, 3).votes >= 2;
+    if ((c === "open") === advice) G.log.followed++; else G.log.overrode++;
+    if (c === "open") { G.log.opened++; if (o.pearl) { d.pearls++; d.last = "pearl"; } else { d.battery--; d.last = "empty"; G.log.empties++; } } else d.last = "skip";
+    d.phase = "reveal"; render();
+    at(reduced() ? 350 : (c === "open" ? 1300 : 600), () => {
+      if (d.pearls >= GOAL) { go(8); return; }
+      if (d.battery <= 0) { d.over = true; d.reason = "battery"; render(true); return; }
+      if (d.idx + 1 >= STREAM) { d.over = true; d.reason = "end"; render(true); return; }
+      d.idx++; d.phase = "show"; render();
+    });
+  }
+
+  /* ---------- finale: our story ---------- */
+  function storyPages() {
+    const L = G.log, n = who(), shallowPearls = G.net.filter(o => G.labels[o.id] === "pearl").length;
+    const first = L.firstFeats || G.feats, finalScore = G.testRes ? G.testRes.right : G.bestRight;
+    const pages = [];
+    pages.push({ t: "البداية", pic: `<div class="char small">${GRANDPA_SVG}</div><div class="char small">${robotSVG("off", false)}</div>`,
+      p: `في موسم الغوص، احتاجت قرية الجدّ نوّاف إلى 10 لآلئ. كان مرجان، الروبوت الغوّاص، مستعدًّا للغوص إلى الأعماق، لكن عقله كان فارغًا. ${g("فقرّر", "فقرّرت")} ${n} أن ${g("يعلّمه", "تعلّمه")}.` });
+    pages.push({ t: STEPS[0].term, pic: G.net.slice(0, 5).map(o => tagged(o, 54)).join(""),
+      p: `${g("غاص", "غاصت")} ${n} ${g("وجمع", "وجمعت")} ${cnt(G.net.length, "oyster")} (${bandCounts(G.net)}). كانت هذه أول بيانات يتعلّم منها مرجان.` });
+    pages.push({ t: STEPS[1].term, pic: G.net.slice(0, 5).map(o => tagged(Object.assign({}, o), 54, true)).join(""),
+      p: `${g("فتح", "فتحت")} ${n} المحار، محارةً بعد محارة، ${shallowPearls ? `${g("فوجد", "فوجدت")} ${cnt(shallowPearls, "pearl")}` : `ولم ${g("يجد", "تجد")} أي لؤلؤة`}، ${g("ووضع", "ووضعت")} كل محارة في سلتها الصحيحة. هكذا عرف مرجان الإجابة الصحيحة لكل مثال.` });
+    pages.push({ t: STEPS[2].term, pic: first.map(f => `<span class="clue-pic">${clueIcon(f)}</span>`).join(""),
+      p: `${g("اختار", "اختارت")} ${n} أن ينظر مرجان في كل محارة إلى ${pairOf(first)}. فالذكاء الاصطناعي لا يرى كل شيء، بل ينظر إلى ما نختاره له.` });
+    pages.push({ t: STEPS[3].term, pic: `<div class="char small">${robotSVG("think", true)}</div>`,
+      p: `حفظ مرجان كل المحار في ذاكرته، وتعلّم أن يقارن كل محارة جديدة بأشبه 3 محارات يعرفها.${L.tries ? ` ${g("وجرّب", "وجرّبت")} ${n} معه ${L.tries === 1 ? "محارة جديدة" : L.tries === 2 ? "محارتين جديدتين" : cnt(L.tries, "oyster") + " جديدة"}.` : ""}` });
+    pages.push({ t: STEPS[4].term, pic: G.test.slice(0, 5).map(o => tagged(o, 54, true)).join(""),
+      p: `في الاختبار الأول في البحر كله، أصاب مرجان في ${L.firstTest} من ${G.test.length}. ${L.firstTest >= TARGET ? "كانت بداية رائعة!" : "لم يكن ذلك كافيًا بعد: كان يحتاج إلى أمثلة أكثر تنوّعًا، وإلى الأدلّة الصحيحة."}` });
+    if (L.visitedFix && (G.deepDives || L.featChanged)) {
+      const parts = [];
+      if (G.deepDives) parts.push(`${g("غاص", "غاصت")} مع مرجان ${cnt(G.deepDives, "time")} ${g("وجمع", "وجمعت")} ${cnt(G.deep.length, "oyster")}`);
+      if (L.crabCaught) parts.push(`${g("وأمسك", "وأمسكت")} بعمل السلطعون المشاكس`);
+      if (L.featChanged && pairOf(first) !== featPair()) parts.push(`${g("وغيّر", "وغيّرت")} ما ينظر إليه مرجان إلى ${featPair()}`);
+      pages.push({ t: STEPS[5].term, pic: G.deep.slice(0, 5).map(o => tagged(o, 54)).join(""),
+        p: `لم ${g("يستسلم", "تستسلم")} ${n}! ${parts.join("، ")}، حتى أصاب مرجان في ${finalScore} من ${G.test.length}.` });
+    }
+    pages.push({ t: STEPS[6].term, pic: `<div class="char small">${robotSVG("happy", true)}</div><div class="legend-pearl small" aria-hidden="true"></div>`,
+      p: `ثم غاص مرجان وحده في البحر كله، ${g("وقاد", "وقادت")} ${n} القارب. كان مرجان ينصح، ${g("وكان", "وكانت")} ${n} ${g("يقرّر", "تقرّر")}: فُتحت ${cnt(L.opened, "oyster")}، ووُجدت ${cnt(GOAL, "pearl")}${L.overrode ? `، ${g("وخالف", "وخالفت")} ${n} رأي مرجان ${cnt(L.overrode, "time")}` : ""}. وفي الأعماق لمعت محارة عملاقة… فيها اللؤلؤة الأسطورية!` });
+    pages.push({ t: "النهاية", pic: `<div class="char small">${GRANDPA_SVG}</div><div class="char small">${robotSVG("happy", true)}</div>`,
+      p: `عادت القرية بلآلئها، وابتسم الجدّ نوّاف وقال: «يا ${n}، لقد ${g("علّمتَ", "علّمتِ")} مرجان كما يتعلّم العلماء: بالبيانات، والتجربة، والتحسين، دون أن ${g("تستسلم", "تستسلمي")}.»` });
+    return pages;
+  }
+  function finale() {
+    const n = who();
+    if (G.fin === "oyster") return `<section class="finale">${talk(`${g("انظر", "انظري")}! محارة عملاقة تلمع في الأعماق… ${g("انقر", "انقري")} عليها ${g("لتفتحها", "لتفتحيها")}!`, "happy")}
+      <button class="giant-btn" data-act="openLegend" aria-label="${g("افتح", "افتحي")} المحارة العملاقة">${bigOysterSVG()}</button></section>`;
+    if (G.fin === "pearl") return `<section class="finale"><div class="legend-pearl" aria-hidden="true"></div><h2>اللؤلؤة الأسطورية!</h2>
+      ${talk(`وجدناها يا ${n}! لنقرأ معًا قصة رحلتنا من البداية.`, "happy")}
+      <div class="actions center"><button class="btn primary big" data-act="readStory">${g("اقرأ", "اقرئي")} قصة رحلتنا</button></div></section>`;
+    if (G.fin === "story") {
+      const pages = storyPages(), pg = pages[Math.min(G.page, pages.length - 1)], last = G.page >= pages.length - 1;
+      const dots = pages.map((_, i) => `<i class="${i === G.page ? "on" : ""}"></i>`).join("");
+      return `<section class="book"><p class="book-k">قصة رحلتنا</p><div class="page"><p class="chapter">${G.page === 0 || last ? "" : `الفصل ${G.page}: `}${esc(pg.t)}</p>
+        <div class="page-pic">${pg.pic}</div><p class="page-text">${esc(pg.p)}</p></div>
+        <div class="story-nav"><button class="btn" data-act="prevPage" ${G.page ? "" : "disabled"}>السابق</button><span class="dots" aria-hidden="true">${dots}</span>
+        ${last ? `<button class="btn primary big" data-act="toCert">إلى الشهادة</button>` : `<button class="btn primary" data-act="nextPage">التالي</button>`}</div></section>`;
+    }
+    let date = ""; try { date = new Date().toLocaleDateString("ar-QA-u-nu-latn", { year: "numeric", month: "long", day: "numeric" }); } catch (e) { date = new Date().toISOString().slice(0, 10); }
+    return `<section class="finale"><div class="cert"><p class="cert-k">${g("شهادة مدرّب الروبوت", "شهادة مدرّبة الروبوت")}</p><p>تشهد هذه الشهادة بأن</p><p class="cert-name">${esc(n)}</p>
+      <p>${g("علّم", "علّمت")} الروبوت «مرجان» بالذكاء الاصطناعي عبر 7 خطوات، ${g("ووجد", "ووجدت")} اللؤلؤة الأسطورية.</p>
+      <ol class="learned-list">${STEPS.map(s => `<li><b>${esc(s.term)}:</b> ${esc(s.learned)}</li>`).join("")}</ol>
+      <p class="cert-meta">أفضل نتيجة لمرجان في الاختبار: ${G.bestRight} من ${G.test.length}. التاريخ: ${esc(date)}</p></div>
+      <div class="actions center"><button class="btn" data-act="readStory">${g("اقرأ", "اقرئي")} القصة مرة أخرى</button><button class="btn primary big" data-act="restart">رحلة جديدة</button></div></section>`;
+  }
+
+  /* ---------- render + events ---------- */
+  function render(focus) {
+    let body;
+    if (G.screen === "title") body = titleHTML();
+    else if (G.screen === "story") body = storyHTML();
+    else body = `<section class="step">${[null, step1, step2, step3, step4, step5, step6, step7, finale][G.step]()}</section>`;
+    app.innerHTML = (G.screen === "game" ? routeHTML() : "") + `<main class="stage">${body}</main>`;
+    if (focus) { const h = $("h1, h2, .bubble, .page-text"); if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); } try { window.scrollTo(0, 0); } catch (e) { } }
+  }
+  function go(step) { clearAll(); G.step = step; G.msg = ""; render(true); if (step >= 1 && step <= 7 && G.bannerAt !== step) { G.bannerAt = step; stepBanner(step); } }
+  function stepBanner(k) {
+    let el = document.getElementById("stepBanner");
+    if (!el) { el = document.createElement("div"); el.id = "stepBanner"; el.setAttribute("role", "status"); el.addEventListener("click", () => el.classList.remove("show")); document.body.appendChild(el); }
+    el.innerHTML = `<div class="sb-card"><p class="sb-n">${esc(STEP_L(k))}</p><p class="sb-term">${esc(STEPS[k - 1].term)}</p><p class="sb-title">${esc(STEPS[k - 1].title)}</p></div>`;
+    el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+    clearTimeout(stepBanner.t); stepBanner.t = setTimeout(() => el.classList.remove("show"), 2300);
+  }
+  function act(a, el) {
+    const ds = (el && el.dataset) || {}, id = ds.id ? +ds.id : null;
+    switch (a) {
+      case "gender": { const n = $("#nameInput"); if (n) G.name = n.value; G.gender = ds.v; render(); const n2 = $("#nameInput"); if (n2 && G.name) n2.value = G.name; break; }
+      case "story": { const n = $("#nameInput"); if (n) G.name = n.value; if (!G.gender) return; G.screen = "story"; G.slide = 0; render(true); break; }
+      case "nextSlide": if (G.slide < SLIDES.length - 1) { G.slide++; render(true); } break;
+      case "prevSlide": if (G.slide > 0) { G.slide--; render(true); } break;
+      case "power": G.powered = true; render(); break;
+      case "chip": G.chipIn = true; render(); break;
+      case "begin": G.screen = "game"; go(1); break;
+      case "dive": startDive(); break;
+      case "surface": endDive(); break;
+      case "grab": grab(id); break;
+      case "next": if (G.step === 3 && !G.log.firstFeats) G.log.firstFeats = G.feats.slice(); go(G.step + 1); break;
+      case "oy": if (!G.opened[id]) G.opened[id] = true; G.sel = id; G.msg = ""; render(); break;
+      case "basket": dropIn(ds.v); break;
+      case "unlabel": delete G.labels[id]; G.sel = id; render(); break;
+      case "feat": toggleFeat(ds.f); break;
+      case "train": train(); break;
+      case "try": G.tryO = oyster("shallow", G.r, null, ["low", "medium", "high"][Math.floor(G.r() * 3)]); G.tryOpen = false; render(); break;
+      case "tryOpen": if (!G.tryOpen) { G.tryOpen = true; G.log.tries++; if ((knn(G.tryO, data(), G.feats, 3).votes >= 2) === G.tryO.pearl) G.log.tryRight++; } render(); break;
+      case "runTest": animateTest(); break;
+      case "toFix": G.dive = null; G.log.visitedFix = true; go(6); if (!G.deepDives) { G.open = "m1"; render(); } break;
+      case "toDive": G.dive = null; go(7); break;
+      case "mission": G.open = G.open === ds.m ? null : ds.m; G.msg = ""; render(); break;
+      case "deepStart": G.dz = makeDive("deep", NEED_DEEP); G.open = "m1"; G.msg = ""; render(); break;
+      case "deepDone": finishDeep(); break;
+      case "crabFix": crabFix(id); break;
+      case "retest": runTest(); G.log.retests++; G.retested = true; G.msg = ""; render(); break;
+      case "startBig": startBig(); break;
+      case "openOy": choose("open"); break;
+      case "skipOy": choose("skip"); break;
+      case "openLegend": G.fin = "pearl"; render(true); break;
+      case "readStory": G.fin = "story"; G.page = 0; render(true); break;
+      case "nextPage": G.page++; render(true); break;
+      case "prevPage": if (G.page) G.page--; render(true); break;
+      case "toCert": G.fin = "cert"; render(true); break;
+      case "restart": reset(true); render(true); break;
+    }
+  }
+  app.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b && !b.disabled) act(b.dataset.act, b); });
+  app.addEventListener("input", e => { if (e.target.id === "nameInput") G.name = e.target.value; });
+  window.PG = { G, act: (a, d) => act(a, { dataset: Object.assign({}, d || {}) }), render, data };
+  reset(false); render();
+})();
+
+</script>
+</body>
+</html>

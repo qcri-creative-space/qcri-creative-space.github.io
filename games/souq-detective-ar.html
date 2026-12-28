@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>محقّق السوق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lemonada:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #16203D; --ink-2: #4A5577; --card: #FFFFFF; --card-2: #EEF3FB; --line: #CBD5E8; --gold: #FFD23F; --gold-ink: #3A2A00; --navy: #16203D; --teal: #13A89E; --good: #1F8A50; --focus: #2D6BDB;
+  --font-d: "Lilita One", "Trebuchet MS", sans-serif; --font-b: "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light; box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+:root[lang="ar"] { --font-d: "Lemonada", "Geeza Pro", "Tahoma", sans-serif; --font-b: "IBM Plex Sans Arabic", "Geeza Pro", "Tahoma", sans-serif; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink: #EEF2FF; --ink-2: #B3BDDB; --card: #1D2647; --card-2: #273260; --line: #3A4677; --good: #6FD39A; --focus: #8FB0FF; color-scheme: dark; } }
+:root[data-theme="dark"] { --ink: #EEF2FF; --ink-2: #B3BDDB; --card: #1D2647; --card-2: #273260; --line: #3A4677; --good: #6FD39A; --focus: #8FB0FF; color-scheme: dark; }
+*, *::before, *::after { box-sizing: inherit; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #8fd3ff; }
+body { font-family: var(--font-b); color: var(--ink); font-size: 17px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 50; background: #8fd3ff; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.btn { font: inherit; font-weight: 800; border-radius: 14px; padding: 10px 20px; min-height: 48px; border: 0; cursor: pointer; background: var(--card-2); color: var(--ink); }
+.btn.primary { background: var(--gold); color: var(--gold-ink); box-shadow: 0 5px 0 #C99A00; }
+.btn.primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #C99A00; }
+.btn.big { font-size: 1.15rem; padding: 12px 28px; min-height: 56px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+kbd { display: inline-block; min-width: 2em; padding: 1px 8px; border-radius: 8px; background: #fff; color: #16203D; font: 800 .9rem var(--font-b); border-bottom: 3px solid #9AA6C4; text-align: center; }
+
+/* HUD */
+#ui { position: fixed; inset: 0; pointer-events: none; display: none; }
+body.playing #ui { display: block; }
+.panel { background: rgba(22, 32, 61, .86); color: #fff; border-radius: 18px; border: 3px solid rgba(255,255,255,.18); box-shadow: 0 6px 18px rgba(10,15,40,.25); }
+.goalwrap { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); padding: 8px 18px 10px; text-align: center; min-width: min(440px, 70vw); }
+#goal { font-family: var(--font-d); font-size: 1.2rem; color: var(--gold); margin: 0; line-height: 1.3; }
+#chips { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
+#chips { pointer-events: auto; }
+.chip-c { position: relative; font: inherit; font-size: 1.1rem; padding: 3px 10px; border-radius: 999px; border: 2px solid transparent; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+.chip-c:hover, .chip-c:focus-visible { border-color: var(--gold); }
+.chip-c.done { background: rgba(124,255,106,.28); } .chip-c b { color: #7CFF6A; font-size: .8rem; margin-inline-start: 2px; } .chip-c.hq { background: rgba(76,240,255,.2); }
+.chip-c:hover::after, .chip-c:focus-visible::after { content: attr(data-tip); position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; background: #fff; color: #16203D; font-weight: 800; font-size: .85rem; padding: 4px 10px; border-radius: 10px; border: 2px solid var(--gold); z-index: 5; pointer-events: none; }
+#score { margin: 4px 0 0; font-weight: 800; color: #9CF2E6; font-size: .9rem; }
+#side { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); inset-inline-end: 12px; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; pointer-events: auto; }
+#sndBtn, #musBtn { font: inherit; font-weight: 800; font-size: .85rem; padding: 5px 10px; border-radius: 10px; border: 2px solid rgba(255,255,255,.35); background: transparent; color: #fff; cursor: pointer; }
+#keys { position: absolute; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); display: flex; gap: 14px; padding: 8px 14px; border-radius: 16px; background: rgba(22,32,61,.75); color: #fff; font-weight: 700; font-size: .9rem; }
+#keys span, .keys span { display: inline-flex; gap: 6px; align-items: center; }
+#prompt { position: absolute; transform: translate(-50%, -100%); padding: 4px 12px; border-radius: 12px; background: var(--gold); color: var(--gold-ink); font-weight: 800; white-space: nowrap; display: none; box-shadow: 0 3px 0 #C99A00; }
+#talk { position: absolute; bottom: 70px; inset-inline-start: 16px; display: flex; align-items: flex-end; gap: 8px; opacity: 0; transform: translateY(10px); transition: opacity .2s, transform .2s; max-width: min(480px, 80vw); }
+#talk.show { opacity: 1; transform: none; }
+.talk-face { font-size: 2.4rem; flex: none; }
+#bubble { margin: 0; padding: 10px 14px; border-radius: 16px; background: #fff; color: #16203D; font-weight: 700; border: 3px solid var(--gold); }
+
+/* title, dialogs, end */
+#title, #modal, #end { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
+#title.show, #modal.show, #end.show { display: flex; }
+#title { overflow: auto; } #title .title-card { margin: auto; }
+#modal { background: rgba(10, 16, 40, .35); z-index: 30; }
+#end { background: rgba(10, 16, 40, .55); overflow: auto; align-items: flex-start; }
+.title-card, .dlg, .end-card { background: var(--card); color: var(--ink); border-radius: 26px; border: 4px solid var(--navy); box-shadow: 0 10px 0 rgba(22,32,61,.35); padding: 22px 26px; max-width: 540px; width: 100%; text-align: center; }
+.title-art { font-size: 3rem; line-height: 1; }
+.title-card h1 { font-family: var(--font-d); font-size: clamp(2.2rem, 6vw, 3.1rem); margin: 0; color: var(--navy); line-height: 1.15; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .title-card h1, :root:not([data-theme="light"]) .end-card h2 { color: var(--gold); } }
+.sub { font-weight: 700; color: var(--ink-2); margin: 4px 0 14px; }
+.field { display: grid; gap: 6px; justify-items: center; font-weight: 800; margin-bottom: 12px; }
+.field input { font: inherit; text-align: center; padding: 10px 14px; border-radius: 14px; border: 3px solid var(--line); background: var(--card); color: var(--ink); width: min(320px, 100%); }
+.field-l { font-weight: 800; margin: 6px 0; }
+.chars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+.char-btn { padding: 6px; border-radius: 16px; border: 3px solid var(--line); background: var(--card-2); cursor: pointer; aspect-ratio: 1; }
+.char-btn svg { width: 100%; height: 100%; display: block; }
+.char-btn.on { border-color: var(--gold); background: #FFF4C8; box-shadow: 0 0 0 4px rgba(255,210,63,.4); }
+.swatches { display: flex; gap: 10px; justify-content: center; margin-bottom: 16px; }
+.sw { width: 44px; height: 44px; border-radius: 12px; border: 3px solid rgba(0,0,0,.25); cursor: pointer; }
+.sw.on { outline: 4px solid var(--gold); outline-offset: 2px; }
+.note { color: var(--ink-2); font-weight: 700; margin: 8px 0 0; }
+.dlg { display: grid; gap: 12px; justify-items: center; }
+.big-ico { font-size: 3.2rem; line-height: 1; display: block; }
+.dlg-text { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.who { margin: -6px 0 0; font-family: var(--font-d); color: var(--navy); font-size: 1.05rem; }
+.learned { padding: 14px 16px; border-radius: 16px; background: #FFF4C8; color: #3A2A00; border: 3px solid var(--gold); font-size: 1.1rem; text-align: start; }
+.learned b { margin-inline-end: 6px; }
+.keys.big { display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: center; font-weight: 700; }
+.end-card { margin: auto; }
+.end-card h2 { font-family: var(--font-d); font-size: 1.8rem; margin: 6px 0 10px; color: var(--navy); }
+.story { text-align: start; background: var(--card-2); border-radius: 16px; padding: 12px 16px; margin-bottom: 14px; }
+.story p { margin: 0 0 6px; font-weight: 600; }
+.cert { border: 4px double var(--gold); border-radius: 18px; padding: 14px 18px; margin-bottom: 16px; }
+.cert-k { font-family: var(--font-d); font-size: 1.35rem; margin: 0 0 4px; }
+.cert-name { font-family: var(--font-d); font-size: 2rem; margin: 2px 0; color: var(--teal); }
+.cert-meta { color: var(--ink-2); font-size: .9rem; margin: 0; }
+
+/* Lens's learning panel */
+#lensPanel { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); inset-inline-start: 12px; width: 270px; padding: 10px 12px; pointer-events: none; }
+.lp-t { margin: 0 0 6px; font-family: var(--font-d); color: var(--gold); font-size: 1rem; } .lp-t span { font-family: var(--font-b); font-weight: 800; font-size: .8rem; background: rgba(255,255,255,.15); border-radius: 999px; padding: 0 8px; margin-inline-start: 4px; color: #fff; }
+.lp-row { display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: .8rem; font-weight: 700; } .lp-n { flex: 1; color: #E8EEFF; }
+.lp-bar { height: 10px; border-radius: 5px; } .lp-bar.fk { background: #FF6B5A; } .lp-bar.rl { background: #6FD39A; }
+.lp-e { margin: 0; font-size: .85rem; color: #CFE3FF; font-weight: 600; }
+
+/* the case file: always fits on one screen */
+#case { position: fixed; inset: 0; display: none; z-index: 25; background: rgba(10, 16, 40, .6); padding: 12px; }
+#case.show { display: block; }
+.case-card { max-width: 1180px; height: calc(100vh - 24px); max-height: 820px; margin: 0 auto; background: var(--card); color: var(--ink); border-radius: 20px; border: 4px solid var(--navy); padding: 12px 14px;
+  display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 10px 14px; }
+.case-head { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; }
+.case-ico { font-size: 2.2rem; line-height: 1; } .case-head > div { flex: 1; }
+.case-k { margin: 0; font-family: var(--font-d); color: var(--navy); font-size: 1.1rem; } .case-intro { margin: 2px 0 0; font-weight: 600; font-size: .95rem; }
+.case-ev { min-height: 0; overflow: auto; display: flex; flex-direction: column; }
+.ev-t { font-weight: 800; margin: 0 0 6px; color: var(--ink-2); }
+.ev-img { border-radius: 12px; overflow: hidden; border: 3px solid var(--line); line-height: 0; align-self: center; }
+.ev-img svg { direction: ltr; unicode-bidi: isolate; display: block; aspect-ratio: 4 / 3; height: min(calc(100vh - 250px), 520px); width: auto; max-width: 100%; }
+.post .ev-img svg { height: min(calc(100vh - 400px), 380px); }
+.ev-img.zoom { border-color: var(--gold); cursor: crosshair; box-shadow: 0 0 0 4px rgba(255,210,63,.35); }
+.hint { margin: 6px 0 0; font-weight: 700; color: var(--ink-2); font-size: .88rem; }
+.ev-text { font-size: 1.05rem; font-weight: 600; line-height: 1.85; background: var(--card-2); border-radius: 12px; padding: 8px 12px; margin: 0 0 8px; }
+.ph { font: inherit; font-weight: 700; padding: 0 4px; border-radius: 6px; border: 0; border-bottom: 3px dashed #8A93A8; background: transparent; color: inherit; cursor: pointer; }
+.ph.got { background: #FFE1DD; border-bottom: 3px solid #E5484D; } .ph.got.good { background: #DDF3E6; border-bottom-color: #2FA36B; }
+.wave { display: flex; align-items: center; gap: 3px; height: 56px; padding: 6px 12px; border-radius: 12px; background: #1C2340; margin-bottom: 8px; } .wave i { flex: 1; background: #4CF0FF; border-radius: 3px; }
+.sms { background: #E9EEF6; border-radius: 14px; padding: 12px; } .bubble-sms { background: #fff; border-radius: 16px 16px 16px 4px; box-shadow: 0 2px 0 rgba(0,0,0,.08); }
+.post { border: 3px solid var(--line); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; }
+.case-side { min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.tools button { font: inherit; font-weight: 800; font-size: .92rem; padding: 8px 6px; border-radius: 12px; border: 3px solid var(--line); background: var(--card-2); color: var(--ink); cursor: pointer; }
+.tools button.on { border-color: var(--gold); background: #FFF4C8; color: #3A2A00; }
+.tool-box { padding: 8px 10px; border-radius: 12px; background: var(--card-2); max-height: 30vh; overflow: auto; } .tool-out { margin: 0; font-weight: 600; font-size: .95rem; }
+.src { list-style: none; padding: 0; margin: 0; display: grid; gap: 5px; }
+.row { font: inherit; font-weight: 700; font-size: .92rem; width: 100%; text-align: start; padding: 5px 10px; border-radius: 10px; border: 2px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+.row.got { border-color: #E5484D; background: #FFE1DD; color: #6B1A14; } .row.got.good { border-color: #2FA36B; background: #DDF3E6; color: #1F5F3A; }
+.note { flex: 1 1 auto; min-height: 56px; overflow: auto; padding: 8px 10px; border-radius: 12px; border: 3px solid var(--gold); text-align: start; }
+.note .vt span { background: var(--gold); color: var(--gold-ink); border-radius: 999px; padding: 0 8px; margin-inline-start: 6px; font-size: .85rem; }
+.note ul { margin: 4px 0 0; padding-inline-start: 1.2em; font-weight: 600; font-size: .9rem; }
+.vt { margin: 0; font-weight: 800; }
+.verdict { flex: none; } .vbtns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.btn.tbtn { border: 3px solid #1F8A50; color: #1F8A50; background: #E1F4E8; } .btn.mbtn { border: 3px solid #C0392B; color: #C0392B; background: #FBE3E0; }
+.btn.sm { min-height: 36px; padding: 5px 12px; font-size: .9rem; }
+.fb { margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; font-weight: 700; } .fb.no { background: #FBE3E0; color: #7A2318; border: 2px solid #E5484D; }
+.concl { flex: 1; min-height: 0; overflow: auto; border-radius: 14px; padding: 12px 14px; border: 4px solid; display: flex; flex-direction: column; gap: 6px; }
+.concl.fake { border-color: #E5484D; background: #FFF1EF; color: #5E1A12; } .concl.real { border-color: #2FA36B; background: #EEFAF2; color: #17472B; }
+.cv { margin: 0; font-family: var(--font-d); font-size: 1.6rem; } .concl ul { margin: 0; padding-inline-start: 0; list-style: none; font-weight: 700; display: grid; gap: 4px; }
+.take { margin: 4px 0 0; font-weight: 700; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.7); } .ln { margin: 0; font-weight: 800; color: #1F3A6B; }
+.concl .btn { align-self: flex-start; }
+/* guided process, click-order signs, emphasized lessons */
+html[dir="ltr"] .case-card:not(.exam) { grid-template-columns: 1fr 1.15fr; }
+html[dir="ltr"] .case-card:not(.exam) .case-ev { grid-column: 2; grid-row: 2; }
+html[dir="ltr"] .case-card:not(.exam) .case-side { grid-column: 1; grid-row: 2; }
+.guide { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-weight: 800; font-size: .86rem; }
+.guide .g { padding: 3px 10px; border-radius: 999px; background: var(--card-2); color: var(--ink-2); border: 2px solid var(--line); }
+.guide .g.on { background: #FFD23F; color: #3A2A00; border-color: #E0B000; } .guide .g.done { background: #DDF3E6; color: #1F5F3A; border-color: #2FA36B; } .guide .ga { color: var(--ink-2); }
+.note ul.found { list-style: disc; padding-inline-start: 1.3em; } .note ul.found li { margin: 3px 0; border-radius: 6px; }
+.note ul.found li.new { font-weight: 800; animation: newClue 1.4s ease; } @keyframes newClue { 0% { background: #FFE58A; } 100% { background: transparent; } }
+.lesson { flex: 1; min-height: 0; overflow: auto; border-radius: 16px; padding: 12px 16px; border: 4px solid #E0B000; background: #FFF8DC; color: #3A2A00; display: flex; flex-direction: column; gap: 6px; }
+.lesson .lt { margin: 0; font-family: var(--font-d); font-size: 1.5rem; } .lesson .cv { font-size: 1.45rem; } .lesson.fake .cv { color: #B42318; } .lesson.real .cv { color: #1F7A4D; }
+.lesson ul { margin: 0; padding-inline-start: 0; list-style: none; font-weight: 700; font-size: 1.05rem; display: grid; gap: 4px; } .lesson .take { background: #FFFFFF; } .lesson .btn { align-self: flex-start; }
+.ai-line { margin: 4px 0 0; padding: 10px 14px; border-radius: 12px; background: #FFE3DE; color: #B42318; font-weight: 800; font-size: 1.12rem; line-height: 1.4; border-inline-start: 6px solid #E5484D; }
+.learned .lt { margin: 0 0 8px; font-family: var(--font-d); font-size: 1.55rem; } .learned .st { margin: 10px 0 4px; font-weight: 800; color: #6B5200; }
+.learned ul { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 5px; font-weight: 600; line-height: 1.45; font-size: 1.12rem; } .learned .ai-line { font-size: 1.25rem; margin-top: 12px; }
+.dlg.wide { max-width: 700px; }
+.sofar { padding: 8px 12px; border-radius: 12px; background: #EEF3FF; color: #16203D; border: 2px solid #9DB3E8; font-weight: 700; } .sofar p { margin: 0; } .sofar .now { color: #1F3A6B; margin-top: 4px; font-weight: 800; }
+/* the exam */
+.case-card.exam { grid-template-columns: 1fr; grid-template-rows: auto auto minmax(0, 1fr) auto; }
+.ex-grid { min-height: 0; overflow: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 8px; align-content: start; }
+.ex { border: 3px solid var(--line); border-radius: 12px; padding: 8px 10px; background: var(--card-2); } .ex.ok { border-color: #2FA36B; } .ex.no { border-color: #E5484D; }
+.ex-t { margin: 0 0 4px; font-weight: 700; } .ex-f { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; } .ex-f span { font-size: .75rem; font-weight: 700; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; }
+.ex-r { margin: 6px 0 0; font-size: .9rem; } .ex-why { margin: 2px 0 0; font-size: .85rem; color: #7A2318; font-weight: 700; }
+.ex-foot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; } .ex-score { margin: 0; font-family: var(--font-d); font-size: 1.3rem; color: var(--navy); }
+@media (max-width: 900px) { .case-card { grid-template-columns: 1fr; height: auto; max-height: none; } #lensPanel { display: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="محقّق السوق"></canvas>
+<div id="ui"><div class="panel goalwrap"><p id="goal" aria-live="polite"></p><div id="chips"></div></div><div id="lensPanel" class="panel" aria-live="polite"></div>
+<div id="side" class="panel"><button id="sndBtn"></button><button id="musBtn"></button></div>
+<div id="talk"><div class="talk-face" id="talkFace"></div><p id="bubble" aria-live="polite"></p></div><div id="prompt" aria-hidden="true"></div><div id="keys"></div></div>
+<div id="title" class="show"></div><div id="case" role="dialog" aria-modal="true"></div><div id="modal" role="dialog" aria-modal="true"></div><div id="end"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ===== Souq Detective v2: a bigger souq with 8 shops ===== */
+const W = 34, H = 25;
+const mkShop = (id, x0, north, awning) => { const y0 = north ? 3 : 14, y1 = north ? 9 : 20, mid = x0 + 3;
+  return { id, x0, y0, x1: x0 + 6, y1, north, awning, door: north ? [[mid - 1, y1], [mid, y1], [mid + 1, y1], [mid - 1, y1 + 1], [mid, y1 + 1], [mid + 1, y1 + 1]] : [[mid - 1, y0], [mid, y0], [mid + 1, y0], [mid - 1, y0 - 1], [mid, y0 - 1], [mid + 1, y0 - 1]],
+    counterY: north ? y0 + 2 : y1 - 2, npc: [mid, north ? y0 + 1 : y1 - 1] }; };
+const SHOPS = [
+  mkShop("falcon", 1, true, 0xc0392b), mkShop("bakery", 8, true, 0xe67e22), mkShop("perfume", 19, true, 0x8e44ad), mkShop("coffee", 26, true, 0x6d4c2f),
+  mkShop("gold", 1, false, 0xd4ac0d), mkShop("toy", 8, false, 0x2e86de), mkShop("spice", 19, false, 0xd35400), mkShop("carpet", 26, false, 0x16a085),
+  { id: "hq", x0: 14, y0: 0, x1: 19, y1: 5, north: true, awning: 0x1f3a6b, door: [[16, 5], [17, 5]], counterY: 2, npc: [16.5, 1.3] }
+];
+function buildSouq() {
+  const g = []; for (let y = 0; y < H; y++) { g.push([]); for (let x = 0; x < W; x++) g[y].push("#"); }
+  const carve = (x0, y0, x1, y1, c) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (x > 0 && y > 0 && x < W - 1 && y < H - 1) g[y][x] = c; };
+  carve(1, 11, 32, 12, ".");          /* main street */
+  carve(15, 6, 18, 23, ".");          /* north-south street */
+  carve(1, 23, 32, 23, ".");          /* south street */
+  carve(16, 15, 17, 16, "f");         /* fountain */
+  SHOPS.forEach(s => { carve(s.x0 + 1, s.y0 + 1, s.x1 - 1, s.y1 - 1, "s"); s.door.forEach(([x, y]) => { g[y][x] = "."; });
+    for (let x = s.x0 + 1; x <= s.x1 - 1; x++) g[s.counterY][x] = "c"; });
+  return g;
+}
+const SOUQ = buildSouq();
+const tileAt = (x, y) => (x >= 0 && y >= 0 && x < W && y < H ? SOUQ[y][x] : "#");
+const walkTileS = (x, y) => { const c = tileAt(x, y); return c === "." || c === "s"; };
+
+const ROBO_SVG = `<svg viewBox="0 0 100 110" aria-hidden="true" focusable="false"><line x1="50" y1="14" x2="50" y2="4" stroke="#8A93A8" stroke-width="4"/><circle cx="50" cy="5" r="5" fill="#FF6A5A"/>
+<rect x="22" y="14" width="56" height="40" rx="10" fill="#F4F6FB" stroke="#C9CFDD" stroke-width="3"/><rect x="30" y="24" width="40" height="20" rx="8" fill="#1C2340"/><circle cx="41" cy="34" r="5" fill="#4CF0FF"/><circle cx="59" cy="34" r="5" fill="#4CF0FF"/>
+<rect x="16" y="58" width="68" height="36" rx="10" fill="#F4F6FB" stroke="#C9CFDD" stroke-width="3"/><rect x="40" y="66" width="20" height="10" rx="3" fill="#FFD23F"/><rect x="24" y="94" width="18" height="12" rx="3" fill="#2B3A5C"/><rect x="58" y="94" width="18" height="12" rx="3" fill="#2B3A5C"/></svg>`;
+
+/* blocky explorer portraits for the start screen */
+const CHARS = [{ id: "cap", g: "m", skin: "#D9A77C" }, { id: "ghutra", g: "m", skin: "#C8956A" }, { id: "pony", g: "f", skin: "#E3B791" }, { id: "hijab", g: "f", skin: "#CF9C74" }];
+function charSVG(i, shirt) {
+  const c = CHARS[i], face = `<rect x="30" y="30" width="40" height="40" fill="${c.skin}"/><rect x="39" y="45" width="6" height="7" fill="#1D1D26"/><rect x="55" y="45" width="6" height="7" fill="#1D1D26"/><rect x="43" y="60" width="14" height="3" fill="#7A3E22"/>`;
+  const body = `<rect x="22" y="72" width="56" height="26" rx="4" fill="${shirt}"/>`;
+  let hat = "";
+  if (c.id === "cap") hat = `<rect x="27" y="24" width="46" height="12" fill="#1F2A44"/><rect x="40" y="33" width="38" height="5" fill="#1F2A44"/>`;
+  if (c.id === "ghutra") hat = `<rect x="24" y="22" width="52" height="14" fill="#F7F7F2"/><rect x="24" y="30" width="7" height="44" fill="#F7F7F2"/><rect x="69" y="30" width="7" height="44" fill="#F7F7F2"/><rect x="26" y="22" width="48" height="5" fill="#222"/>`;
+  if (c.id === "pony") hat = `<rect x="28" y="24" width="44" height="12" fill="#3B2416"/><rect x="26" y="28" width="6" height="26" fill="#3B2416"/><rect x="68" y="28" width="6" height="26" fill="#3B2416"/><rect x="72" y="36" width="10" height="22" fill="#3B2416"/><rect x="70" y="32" width="8" height="5" fill="#FF6FA8"/>`;
+  if (c.id === "hijab") hat = `<rect x="25" y="22" width="50" height="12" fill="#7A4FB0"/><rect x="25" y="28" width="7" height="46" fill="#7A4FB0"/><rect x="68" y="28" width="7" height="46" fill="#7A4FB0"/><rect x="30" y="68" width="40" height="8" fill="#7A4FB0"/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${body}${face}${hat}</svg>`;
+}
+
+/* ===== Souq Detective v2 (ages 12–15): strings ===== */
+const STR = {
+en: {
+  title: "Souq Detective", sub: "Real or AI? Train your AI partner and stop the scammers!",
+  name: "What’s your name?", namePh: "Type your name here", chooseChar: "Choose your detective:", shirt: "Pick your color:", start: "Start", needStart: "Type your name and choose a detective to start.",
+  chars: ["Boy with a cap", "Boy in a ghutra", "Girl with a ponytail", "Girl in a hijab"],
+  cont: "Continue", play: "Let’s investigate!", soundOn: "Sound on", soundOff: "Sound off", musicOn: "Music on", musicOff: "Music off", who: "Detective",
+  keys: [["W A S D", "move"], ["E", "talk"], ["Space", "jump"]],
+  intro: [(n, g) => ({ who: "cap", text: `Welcome to the Souq Police Station, detective${n ? " " + n : ""}! I’m Captain Noor.` }),
+    () => ({ who: "cap", text: "This week, scammers started using AI to make fake photos, copy people’s voices and send fake messages to our shopkeepers. There are too many for my officers to check one by one." }),
+    () => ({ who: "cap", text: "So we’re building an AI agent to help us spot fakes. Let me switch it on… Meet Baseer!", on: true }),
+    () => ({ who: "bot", text: "Beep boop! Hello! My name is Arabic for “the one who sees clearly”. But I can’t see clearly yet: I haven’t learned anything!" }),
+    () => ({ who: "cap", text: "That’s your job. Visit the 8 shops in any order. Some got real messages, some got AI fakes. Find the signs, decide real or fake, and Baseer learns from every case." }),
+    () => ({ who: "bot", text: "When all 8 cases are solved, come back here and Captain Noor will test me on new examples. Teach me well!", keys: true })],
+  goal: k => `Cases solved: ${k} of 8 · visit any shop`, goalHQ: "All 8 solved! Go back to the police station.", goalDone: "All cases closed!", talk: "E: talk",
+  tabDone: "solved", tabTodo: "not solved yet", tabHQ: "final test", notYet: k => `Solve all 8 cases first. You’ve solved ${k} so far.`,
+  tools: { zoom: "🔍 Zoom in", source: "🌐 Check the source", lens: "🤖 Ask Baseer" },
+  zoomHelp: "Click details in the picture that look strange, or that look real.", phraseHelp: "Click the parts of the message that are signs.", nothing: "Nothing important here.",
+  notebook: "Signs found", needClues: "Find at least 2 signs before you decide.", verdictT: "Your verdict", close: "Close",
+  F: { glitch: "Strange or wrong details", newsrc: "New or unknown sender", money: "Asks for money or bank details", rush: "Rushes you", secret: "Asks to keep it secret", toogood: "Too good to be true",
+    badlink: "Strange or misspelled link", denied: "A trusted source says it’s fake", consistent: "Details look normal and consistent", trusted: "Known, trusted sender", confirmed: "A trusted source confirms it",
+    noask: "Doesn’t ask for money or secrets", history: "Long history (old account, many posts)" },
+  lensT: "🤖 Baseer has learned", lensEmpty: "Nothing yet. Solve cases to teach me!", lensFake: "fake sign", lensReal: "real sign",
+  lensNone: "I haven’t learned any of these signs yet. Your verdict will teach me!", lensNoSigns: "Find some signs first, then ask me.",
+  lensGuess: (v, p, why) => `I think it’s ${v} (${p}% sure), because of: ${why}.`, fakeW: "FAKE", realW: "REAL", unsure: "not sure",
+  concl: v => `Conclusion: ${v}`, whyT: "Why:", learnedNow: "🤖 Baseer learned from this example.",
+  cases: {
+    falcon: { shop: "Hamad’s Falcon Shop", npc: "Hamad", icon: "🦅", kind: "image", img: "falcon", answer: 1,
+      intro: "Someone online is selling a rare white falcon for only 500 riyals. They sent this photo and want the money today. Is it real?", title: "Photo sent by @RareFalcons_Sale",
+      spots: { glove: ["The glove has 6 fingers.", "glitch"], legs: ["The falcon has 3 legs!", "glitch"], sign: ["The letters on the sign are scrambled.", "glitch"], shadow: ["The shadow falls toward the sun, which is impossible.", "glitch"] },
+      source: [["Account: @RareFalcons_Sale", 0], ["Created: yesterday", "The account is only one day old.", "newsrc"], ["Message: “Pay today, 3 buyers are waiting!”", "They rush the buyer.", "rush"], ["Pay to account: QA-7781", "They want money sent to an unknown account.", "money"]],
+      verifyBtn: "📞 Call the Falcon Club", verify: "The Falcon Club says: “A falcon like this costs far more than 500 riyals, and nobody has one for sale.”", verifyClue: ["The Falcon Club says the offer isn’t real.", "denied"],
+      labels: ["✅ Real photo", "🤖 AI fake"], right: "Correct! The photo was made by AI to trick buyers.", wrong: "Look again: hands, legs and writing are often wrong in AI pictures.",
+      take: "AI pictures often hide small mistakes in hands, text and shadows." },
+    bakery: { shop: "Abu Yousef’s Bakery", npc: "Abu Yousef", icon: "🎂", kind: "post", img: "cake", answer: 0,
+      intro: "A customer posted a review with a photo of my date cake. Another seller says the photo is AI and the review is fake. Can you check?", title: "Review by Mariam_K",
+      phrases: [["★★★★★ I ordered the date cake ", 0], ["for my mum’s birthday last Friday", "detail", "She mentions a real, specific order.", "consistent"], [". It was soft and not too sweet. ", 0], ["Thank you, Abu Yousef!", "plain", "No links, no prizes, no requests.", "noask"]],
+      spots: { candles: ["All candles are straight and the same size.", "consistent"], sign: ["The bakery sign is spelled correctly.", "consistent"], shadow: ["The shadow matches the light from the window.", "consistent"] },
+      source: [["Reviewer: Mariam_K, member for 5 years, 63 reviews", "A long history of real reviews.", "history"], ["Badge: Verified purchase", "The website confirms she bought the cake.", "confirmed"]],
+      verifyBtn: "📒 Check the order book", verify: "Abu Yousef checks his order book: Mariam ordered a date cake last Friday.", verifyClue: ["The order book confirms the order.", "confirmed"],
+      labels: ["✅ Real review", "🤖 AI fake"], right: "Correct! The review and photo are real. Abu Yousef keeps his good reviews.", wrong: "Look at the details and the source. Is anything strange or rushed?",
+      take: "Not everything that looks great is fake. Real things have consistent details and a real history." },
+    perfume: { shop: "Umm Noura’s Perfume Shop", npc: "Umm Noura", icon: "🧴", kind: "voice", answer: 1,
+      intro: "I got a voice message from my son Faisal. It sounds just like him, but something feels wrong…", title: "Voice message from an unknown number",
+      phrases: [["Mom", "mom", "Faisal always calls his mother “Yumma”, never “Mom”.", "glitch"], [", it’s me, Faisal. I lost my phone, this is my new number. ", 0], ["Send 2,000 riyals", "money", "He asks for money.", "money"], [" to my friend’s account ", 0], ["right now", "urgent", "He rushes her.", "rush"], [", it’s an emergency. And ", 0], ["don’t tell Dad", "secret", "He wants it kept secret.", "secret"], ["!", 0]],
+      source: [["From: unknown number +974 0000 7781", "It comes from a new, unknown number.", "newsrc"], ["Sent: 3:12 AM", "It was sent in the middle of the night.", "glitch"]],
+      verifyBtn: "📞 Call Faisal back", verify: "You call Faisal on the number already saved in Umm Noura’s phone. He answers: “Yumma? I’m at school! I never sent any message.”", verifyClue: ["The real Faisal never sent it.", "denied"],
+      labels: ["✅ Really Faisal", "🤖 AI copied his voice"], right: "Correct! A scammer used AI to copy Faisal’s voice. Calling back on a known number stopped it.", wrong: "Listen to what is asked: money, hurry, secrets. Then verify!",
+      take: "AI can copy voices. Money + hurry + secrets = stop and call back on a number you know." },
+    coffee: { shop: "Saeed’s Coffee House", npc: "Saeed", icon: "☕", kind: "voice", answer: 0,
+      intro: "My supplier sent a voice note about my coffee beans. After the scams in the souq, I’m scared it’s fake. Is it really him?", title: "Voice note from Abu Ali",
+      phrases: [["Peace be upon you, Saeed. The coffee beans will arrive on Thursday at 10, ", 0], ["as we agreed last week", "agreed", "He mentions something they really agreed on.", "consistent"], [". ", 0], ["Pay when they arrive, like always", "normalpay", "No rush, no secrets, the usual way to pay.", "noask"], [". See you!", 0]],
+      source: [["From: Abu Ali (saved contact)", "It comes from a saved, known contact.", "trusted"], ["Same number for 6 years", "The number has a long history.", "history"], ["Sent: Monday 9:05 AM", "Sent at a normal working time.", "consistent"]],
+      verifyBtn: "📞 Call Abu Ali back", verify: "You call Abu Ali on his saved number. He says: “Yes, Thursday at 10, see you!”", verifyClue: ["Abu Ali confirms the message.", "confirmed"],
+      labels: ["✅ Really Abu Ali", "🤖 AI copied his voice"], right: "Correct! The message is real. Being careful doesn’t mean doubting everything.", wrong: "Is anything rushed, secret or strange here? What did the call back say?",
+      take: "Real messages come from known senders and don’t rush you or ask for secrets." },
+    gold: { shop: "Khalid’s Gold Shop", npc: "Khalid", icon: "🪙", kind: "post", img: "gold", answer: 1,
+      intro: "This post is everywhere! A famous TV chef is giving away free gold bars, and my customers want to click. Should they?", title: "Post from “Chef Majed Official Gifts”",
+      phrases: [["🎁 Chef Majed is giving away ", 0], ["FREE gold bars", "free", "A free gold bar is too good to be true.", "toogood"], ["! ", 0], ["Only today", "today", "“Only today” rushes you.", "rush"], ["! Click ", 0], ["qatar-golld-gifts.win", "link", "The link is misspelled (golld) and ends strangely (.win).", "badlink"], [" and ", 0], ["enter your bank card number", "card", "Real prizes never ask for your bank card.", "money"], [" to claim yours.", 0]],
+      spots: { bartext: ["The writing on the bar is wrong: GOLLD 9999.9.9.", "glitch"], hand: ["The hand melts into the gold bar.", "glitch"], watches: ["Two watches on one wrist.", "glitch"], crowd: ["The people behind him are copies of the same face.", "glitch"] },
+      source: [["Page created: 2 days ago", "The page is brand new.", "newsrc"]],
+      verifyBtn: "🌐 Visit Chef Majed’s real page", verify: "Chef Majed’s real page says: “This giveaway is fake. We never ask for bank details.”", verifyClue: ["The real page says it’s fake.", "denied"],
+      labels: ["✅ Real giveaway", "🤖 AI scam"], right: "Correct! The picture and the post were made to trick people.", wrong: "Check the link and what they ask for. Would a real prize need your bank card?",
+      take: "If it’s too good to be true and asks for bank details, it’s a scam." },
+    toy: { shop: "Fatima’s Toy Shop", npc: "Fatima", icon: "🧸", kind: "image", img: "toys", answer: 0,
+      intro: "My new toy photo got so many likes that people say it must be AI! Is it real?", title: "Photo from Fatima’s shop page",
+      spots: { tags: ["The price tags are clear and spelled correctly.", "consistent"], shadows: ["All shadows point the same way.", "consistent"], car: ["The toy car has 4 normal wheels.", "consistent"] },
+      source: [["Taken with: Fatima’s shop phone", "Taken by the shop owner herself.", "trusted"], ["Account: 4 years old, 300 posts", "The account has a long history.", "history"], ["No links, no prizes", "It doesn’t ask for anything.", "noask"]],
+      verifyBtn: "👀 Look at the real shelf", verify: "You look at Fatima’s shelf: the same toys sit there exactly like in the photo.", verifyClue: ["The real shelf matches the photo.", "confirmed"],
+      labels: ["✅ Real photo", "🤖 AI fake"], right: "Correct! It’s a real photo. Popular doesn’t mean fake.", wrong: "Look at the details and the shelf. Is anything wrong?",
+      take: "A nice photo can be real. Check the details and the source before you judge." },
+    spice: { shop: "Abu Salem’s Spice Shop", npc: "Abu Salem", icon: "🌶️", kind: "sms", answer: 1,
+      intro: "I got this text about a parcel. But I didn’t order anything!", title: "Text message",
+      phrases: [["QPost: ", 0], ["Your parcel is waiting", "parcel", "He never ordered a parcel.", "glitch"], ["! ", 0], ["Pay 5 QAR delivery fee", "fee", "It asks for money.", "money"], [" at ", 0], ["qp0st-delivery.top", "link", "The link is misspelled (qp0st) and ends strangely (.top).", "badlink"], [" ", 0], ["within 1 hour", "hour", "It rushes him.", "rush"], [" or it will be returned.", 0]],
+      source: [["From: +974 0000 7781", "Not QPost’s official number.", "newsrc"], ["Website made: yesterday", "The website is brand new.", "newsrc"]],
+      verifyBtn: "📞 Call QPost’s official number", verify: "QPost says: “We never ask for payment through a text message link.”", verifyClue: ["QPost says the text is fake.", "denied"],
+      labels: ["✅ Real message", "🤖 Scam"], right: "Correct! It’s a scam text. Scammers use AI to write thousands of messages like this.", wrong: "Did he order anything? Look at the link and the deadline.",
+      take: "Unexpected messages with links, fees and deadlines are a classic scam." },
+    carpet: { shop: "Aisha’s Carpet Shop", npc: "Aisha", icon: "🧶", kind: "image", img: "carpet", answer: 0,
+      intro: "People online say my carpet photo is fake and made by AI. They tell customers not to trust me! But I took it myself…", title: "Photo from Aisha’s shop page",
+      spots: { pattern: ["The pattern matches perfectly on every side.", "consistent"], light: ["The shadow matches the lamp’s light.", "consistent"], label: ["The shop name is clear and spelled correctly.", "consistent"] },
+      source: [["Taken with: Aisha’s shop camera", "Taken by Aisha herself.", "trusted"], ["Posted: 2 years ago", "Posted long before the rumor.", "history"]],
+      verifyBtn: "👀 Look at the real carpet", verify: "You look at the carpet hanging in Aisha’s shop. It matches the photo exactly!", verifyClue: ["The real carpet matches the photo.", "confirmed"],
+      labels: ["✅ Real photo", "🤖 AI fake"], right: "Correct! The photo is real, and Aisha’s good name is back.", wrong: "Careful! Never accuse someone without evidence. What do your signs say?",
+      take: "Never accuse someone of faking without evidence." }
+  },
+  exam: { shop: "Souq Police Station", npc: "Captain Noor", icon: "🕵️", title: "Baseer’s final test",
+    intro: "Amazing work! Now let’s test Baseer on 7 new examples it has never seen. Baseer will only use what it learned from you.", run: "▶ Test Baseer", lensSaid: "Baseer said:", really: "Really:",
+    score: (k, n) => `Baseer got ${k} of ${n} right!`, perfect: "Perfect! You taught Baseer every sign it needed.", miss: f => `Baseer never learned the sign “${f}”, so it couldn’t use it.`, unsureWhy: "Baseer wasn’t sure: it didn’t know enough signs here.",
+    finish: "Finish", items: [
+      ["A text from “your bank”: confirm your card number in 10 minutes or your account closes.", 1, ["money", "rush", "newsrc"]],
+      ["Your teacher’s voice note from her saved number, reminding you about tomorrow’s trip.", 0, ["trusted", "noask"]],
+      ["A photo of a camel with five legs, advertising a very cheap camel ride.", 1, ["glitch", "toogood"]],
+      ["A shop’s product photo posted 3 years ago with 40 reviews. The item matches the one in the store.", 0, ["history", "consistent", "confirmed"]],
+      ["A video call from “your cousin” asking you to keep it secret and send gift cards.", 1, ["secret", "money", "newsrc"]],
+      ["A link to qtar-prizes.win to claim a free phone.", 1, ["badlink", "toogood"]],
+      ["An announcement on your school’s verified page, confirmed by the principal.", 0, ["trusted", "confirmed", "history"]]],
+    lesson: "AI learns from the examples and labels people give it. When the examples miss something, it makes mistakes on new cases. Good teachers give AI many different examples." },
+  learnedT: "What did we learn?",
+  howT: "How Baseer learns",
+  how: ["🔍 Investigate: open each shop’s case and find the signs.", "🏷️ Decide: is it real or an AI fake? Your answer is the label.", "🤖 Teach: your signs and your answer become a training example for Baseer.", "🧪 Test: after 8 cases, Baseer faces new examples he has never seen."],
+  howAi: "AI learns from the examples people give it. You are Baseer’s teacher!",
+  guide: ["Find signs", "Decide", "Baseer learns"],
+  signsT: "The signs you found:",
+  aiCase: "AI learns from our examples: your signs and your answer are now a training example for Baseer.",
+  recapT: "🎉 Training complete!", recapDone: "What we did:", recapNext: "What happens now:",
+  recap: L => [[`You investigated 8 cases and found ${L.found} signs.`, "You decided which were real (4) and which were AI fakes (4).", `Each answer became a training example: Baseer learned ${L.signs} different signs.`],
+    ["Baseer will be tested on 7 new examples he has never seen.", "He can only use the signs you taught him.", "Go back to Captain Noor at the police station."]],
+  recapAi: "AI only knows what we teach it. Let’s see how well you taught Baseer!",
+  soFar: L => `So far: ${L.cases} cases solved · ${L.found} signs found · Baseer learned ${L.signs} signs`,
+  nowT: "Now: Baseer faces 7 new examples. He can only use what he learned from you.",
+  examLesson: { points: ["Baseer learned only from your 8 examples.", "On new examples, he used the signs you taught him.", "Signs you never showed him, he could not use."], ai: "AI only knows what we teach it: careful, varied examples make a smart AI." },
+  endT: "All cases closed! You stopped 4 scams and protected 4 honest shops.",
+  story: L => [`You found ${L.found} of ${L.total} signs.`, `You got ${L.right} of 8 verdicts right on the first try.`, `Baseer, the AI you trained, scored ${L.lens} of 7 on its test.`, "AI can make fake pictures, voices and messages. Careful people check, verify, and teach AI with good examples."],
+  certT: "Junior AI Detective Certificate", certBy: "This certifies that", certBody: "solved 8 cases in the souq and trained Baseer, an AI partner, to tell real from fake.",
+  certStats: (f, t, r, l) => `Signs: ${f} of ${t} · First-try verdicts: ${r} of 8 · Baseer’s test: ${l} of 7`, certDate: d => `Date: ${d}`, playAgain: "Play again", dateLoc: "en-GB",
+  later: "Come back after you solve the other cases, detective!", thanks: "Thank you, detective! You saved the day."
+},
+ar: {
+  title: "محقّق السوق", sub: "حقيقي أم ذكاء اصطناعي؟ درّب شريكك الذكي وأوقف المحتالين!",
+  name: "ما اسمك؟", namePh: "اكتب اسمك هنا", chooseChar: "اختر محقّقك:", shirt: g => `${g("اختر", "اختاري")} لونك:`, start: "ابدأ", needStart: "اكتب اسمك واختر محقّقك لتبدأ.",
+  chars: ["محقّق بقبعة", "محقّق بالغترة", "محقّقة بذيل حصان", "محقّقة بالحجاب"],
+  cont: "متابعة", play: "هيا نحقّق!", soundOn: "الصوت يعمل", soundOff: "الصوت متوقّف", musicOn: "الموسيقى تعمل", musicOff: "الموسيقى متوقّفة", who: g => g("المحقّق", "المحقّقة"),
+  keys: [["W A S D", "الحركة"], ["E", "التحدّث"], ["مسافة", "القفز"]],
+  intro: [(n, g) => ({ who: "cap", text: `أهلًا يا ${n}! ${g("مرحبًا بك", "مرحبًا بكِ")} في مركز شرطة السوق. أنا النقيبة نور.` }),
+    () => ({ who: "cap", text: "هذا الأسبوع بدأ المحتالون يستخدمون الذكاء الاصطناعي لصنع صور مزيّفة، وتقليد أصوات الناس، وإرسال رسائل مزيّفة إلى أصحاب المحلات. إنها أكثر من أن يفحصها رجال الشرطة واحدة واحدة." }),
+    (n, g) => ({ who: "cap", text: `لذلك نبني وكيلًا ذكيًا يساعدنا على كشف التزييف. سأشغّله الآن… ${g("تعرّف", "تعرّفي")} على بصير!`, on: true }),
+    () => ({ who: "bot", text: "بيب بوب! مرحبًا! اسمي «بصير»، أي الذي يرى بوضوح. لكنني لا أرى بوضوح بعد، فأنا لم أتعلّم شيئًا!" }),
+    (n, g) => ({ who: "cap", text: `هذه مهمتك: ${g("زر", "زوري")} المحلات الثمانية بالترتيب الذي ${g("تريده", "تريدينه")}. بعضها وصلته رسائل حقيقية، وبعضها تزييف بالذكاء الاصطناعي. ${g("جد", "جدي")} العلامات ${g("واحكم", "واحكمي")}: حقيقي أم مزيّف؟ وسيتعلّم بصير من كل قضية.` }),
+    (n, g) => ({ who: "bot", text: `حين ${g("تحلّ", "تحلّين")} القضايا الثماني، ${g("عُد", "عودي")} إلى هنا، وستختبرني النقيبة نور على أمثلة جديدة. ${g("علّمني", "علّميني")} جيدًا!`, keys: true })],
+  goal: (k, g) => `القضايا المحلولة: ${k} من 8 · ${g("زر", "زوري")} أي محل`, goalHQ: g => `${g("حللت", "حللتِ")} القضايا الثماني! ${g("عُد", "عودي")} إلى مركز الشرطة.`, goalDone: "أُغلقت كل القضايا!", talk: "E: تحدّث",
+  tabDone: "محلولة", tabTodo: "لم تُحلّ بعد", tabHQ: "الاختبار الأخير", notYet: (k, g) => `${g("حلّ", "حلّي")} القضايا الثماني أولًا. ${g("حللت", "حللتِ")} ${k} حتى الآن.`,
+  tools: { zoom: "🔍 كبّر الصورة", source: "🌐 افحص المصدر", lens: "🤖 اسأل بصير" },
+  zoomHelp: g => `${g("انقر", "انقري")} على تفاصيل في الصورة تبدو غريبة، أو تبدو حقيقية.`, phraseHelp: g => `${g("انقر", "انقري")} على أجزاء الرسالة التي تُعدّ علامات.`, nothing: "لا شيء مهمّ هنا.",
+  notebook: "العلامات التي وجدتها", needClues: g => `${g("جد", "جدي")} علامتين على الأقل قبل أن ${g("تحكم", "تحكمي")}.`, verdictT: g => g("حكمك", "حكمكِ"), close: "إغلاق",
+  F: { glitch: "تفاصيل غريبة أو خاطئة", newsrc: "مُرسِل جديد أو غير معروف", money: "يطلب مالًا أو بيانات بنكية", rush: "يستعجلك", secret: "يطلب إبقاء الأمر سرًا", toogood: "أجمل من أن يكون حقيقيًا",
+    badlink: "رابط غريب أو مكتوب خطأً", denied: "مصدر موثوق يقول إنه مزيّف", consistent: "التفاصيل طبيعية ومتّسقة", trusted: "مُرسِل معروف وموثوق", confirmed: "مصدر موثوق يؤكّده",
+    noask: "لا يطلب مالًا ولا أسرارًا", history: "تاريخ طويل (حساب قديم ومنشورات كثيرة)" },
+  lensT: "🤖 ما تعلّمه بصير", lensEmpty: "لا شيء بعد. حلّ القضايا لتعلّمني!", lensFake: "علامة تزييف", lensReal: "علامة حقيقة",
+  lensNone: "لم أتعلّم أيًّا من هذه العلامات بعد. حكمك سيعلّمني!", lensNoSigns: "جد بعض العلامات أولًا، ثم اسألني.",
+  lensGuess: (v, p, why) => `أظن أنه ${v} (متأكّد بنسبة ${p}%)، بسبب: ${why}.`, fakeW: "مزيّف", realW: "حقيقي", unsure: "غير متأكّد",
+  concl: v => `الخلاصة: ${v}`, whyT: "لماذا:", learnedNow: "🤖 تعلّم بصير من هذا المثال.",
+  cases: {
+    falcon: { shop: "محل حمد للصقور", npc: "حمد", icon: "🦅", kind: "image", img: "falcon", answer: 1,
+      intro: "شخص على الإنترنت يبيع صقرًا أبيض نادرًا بـ500 ريال فقط. أرسل هذه الصورة ويريد المال اليوم. هل هي حقيقية؟", title: "صورة أرسلها ‎@RareFalcons_Sale",
+      spots: { glove: ["في القفاز 6 أصابع.", "glitch"], legs: ["للصقر 3 أرجل!", "glitch"], sign: ["حروف اللافتة مشوّشة.", "glitch"], shadow: ["الظل يتّجه نحو الشمس، وهذا مستحيل.", "glitch"] },
+      source: [["الحساب: ‎@RareFalcons_Sale", 0], ["أُنشئ: أمس", "عمر الحساب يوم واحد فقط.", "newsrc"], ["الرسالة: «ادفع اليوم، 3 مشترين ينتظرون!»", "يستعجلون المشتري.", "rush"], ["الدفع إلى الحساب: QA-7781", "يريدون تحويل المال إلى حساب مجهول.", "money"]],
+      verifyBtn: "📞 اتّصل بنادي الصقور", verify: "يقول نادي الصقور: «صقر كهذا يكلّف أكثر بكثير من 500 ريال، ولا أحد يبيع مثله.»", verifyClue: ["نادي الصقور يقول إن العرض غير حقيقي.", "denied"],
+      labels: ["✅ صورة حقيقية", "🤖 تزييف بالذكاء الاصطناعي"], right: "صحيح! صُنعت الصورة بالذكاء الاصطناعي لخداع المشترين.", wrong: "انظر مجددًا: الأيدي والأرجل والكتابة كثيرًا ما تكون خاطئة في صور الذكاء الاصطناعي.",
+      take: "صور الذكاء الاصطناعي كثيرًا ما تخفي أخطاء صغيرة في الأيدي والكتابة والظلال." },
+    bakery: { shop: "مخبز أبي يوسف", npc: "أبو يوسف", icon: "🎂", kind: "post", img: "cake", answer: 0,
+      intro: "نشرت زبونة تقييمًا مع صورة لكعكة التمر التي أصنعها. يقول بائع آخر إن الصورة من الذكاء الاصطناعي والتقييم مزيّف. هل تتحقّق؟", title: "تقييم من Mariam_K",
+      phrases: [["★★★★★ طلبت كعكة التمر ", 0], ["لعيد ميلاد أمي يوم الجمعة الماضي", "detail", "تذكر طلبًا حقيقيًا ومحدّدًا.", "consistent"], [". كانت طرية وغير حلوة كثيرًا. ", 0], ["شكرًا يا أبا يوسف!", "plain", "لا روابط ولا جوائز ولا طلبات.", "noask"]],
+      spots: { candles: ["كل الشموع مستقيمة وبالحجم نفسه.", "consistent"], sign: ["لافتة المخبز مكتوبة بشكل صحيح.", "consistent"], shadow: ["الظل يوافق الضوء القادم من النافذة.", "consistent"] },
+      source: [["المقيّمة: Mariam_K، عضوة منذ 5 سنوات، 63 تقييمًا", "تاريخ طويل من التقييمات الحقيقية.", "history"], ["شارة: شراء مؤكَّد", "الموقع يؤكّد أنها اشترت الكعكة.", "confirmed"]],
+      verifyBtn: "📒 افحص دفتر الطلبات", verify: "يفحص أبو يوسف دفتر طلباته: مريم طلبت كعكة تمر يوم الجمعة الماضي.", verifyClue: ["دفتر الطلبات يؤكّد الطلب.", "confirmed"],
+      labels: ["✅ تقييم حقيقي", "🤖 تزييف بالذكاء الاصطناعي"], right: "صحيح! التقييم والصورة حقيقيان. وحافظ أبو يوسف على تقييماته الجيدة.", wrong: "انظر إلى التفاصيل والمصدر. هل هناك شيء غريب أو مستعجل؟",
+      take: "ليس كل جميل مزيّفًا. الأشياء الحقيقية تفاصيلها متّسقة ولها تاريخ حقيقي." },
+    perfume: { shop: "محل أم نورة للعطور", npc: "أم نورة", icon: "🧴", kind: "voice", answer: 1,
+      intro: "وصلتني رسالة صوتية من ابني فيصل. صوته يشبه صوته تمامًا، لكن هناك شيئًا غير صحيح…", title: "رسالة صوتية من رقم غير معروف",
+      phrases: [["ماما", "mom", "فيصل يناديها دائمًا «يُمّه»، ولا يقول «ماما» أبدًا.", "glitch"], ["، أنا فيصل. ضاع هاتفي، وهذا رقمي الجديد. ", 0], ["أرسلي 2,000 ريال", "money", "يطلب المال.", "money"], [" إلى حساب صديقي ", 0], ["الآن فورًا", "urgent", "يستعجلها.", "rush"], ["، الأمر طارئ. و", 0], ["لا تخبري أبي", "secret", "يريد إبقاء الأمر سرًا.", "secret"], ["!", 0]],
+      source: [["من: رقم غير معروف ‎+974 0000 7781", "الرسالة من رقم جديد وغير معروف.", "newsrc"], ["أُرسلت: الساعة 3:12 فجرًا", "أُرسلت في منتصف الليل.", "glitch"]],
+      verifyBtn: "📞 اتّصل بفيصل", verify: "تتّصل بفيصل على الرقم المحفوظ في هاتف أم نورة. يجيب: «يُمّه؟ أنا في المدرسة! لم أرسل أي رسالة.»", verifyClue: ["فيصل الحقيقي لم يرسلها.", "denied"],
+      labels: ["✅ إنه فيصل حقًا", "🤖 الذكاء الاصطناعي قلّد صوته"], right: "صحيح! استخدم محتال الذكاء الاصطناعي لتقليد صوت فيصل، والاتصال على رقم معروف أوقف الاحتيال.", wrong: "انتبه لما يُطلب: مال، واستعجال، وسرّ. ثم تحقّق!",
+      take: "الذكاء الاصطناعي يقلّد الأصوات. مال + استعجال + سرّ = توقّف واتّصل على رقم تعرفه." },
+    coffee: { shop: "مقهى سعيد", npc: "سعيد", icon: "☕", kind: "voice", answer: 0,
+      intro: "أرسل لي المورّد رسالة صوتية عن حبوب القهوة. بعد عمليات الاحتيال في السوق، أخاف أن تكون مزيّفة. هل هو حقًا؟", title: "رسالة صوتية من أبي علي",
+      phrases: [["السلام عليكم يا سعيد. ستصل حبوب القهوة يوم الخميس الساعة 10، ", 0], ["كما اتّفقنا الأسبوع الماضي", "agreed", "يذكر شيئًا اتّفقا عليه فعلًا.", "consistent"], [". ", 0], ["ادفع عند الاستلام كالعادة", "normalpay", "لا استعجال ولا أسرار، والدفع بالطريقة المعتادة.", "noask"], [". أراك قريبًا!", 0]],
+      source: [["من: أبو علي (جهة اتصال محفوظة)", "الرسالة من جهة اتصال محفوظة ومعروفة.", "trusted"], ["الرقم نفسه منذ 6 سنوات", "للرقم تاريخ طويل.", "history"], ["أُرسلت: الاثنين 9:05 صباحًا", "أُرسلت في وقت عمل طبيعي.", "consistent"]],
+      verifyBtn: "📞 اتّصل بأبي علي", verify: "تتّصل بأبي علي على رقمه المحفوظ. يقول: «نعم، الخميس الساعة 10، أراك هناك!»", verifyClue: ["أبو علي يؤكّد الرسالة.", "confirmed"],
+      labels: ["✅ إنه أبو علي حقًا", "🤖 الذكاء الاصطناعي قلّد صوته"], right: "صحيح! الرسالة حقيقية. الحذر لا يعني الشكّ في كل شيء.", wrong: "هل هناك استعجال أو سرّ أو شيء غريب هنا؟ وماذا قال الاتصال؟",
+      take: "الرسائل الحقيقية تأتي من مُرسِلين معروفين، ولا تستعجلك ولا تطلب أسرارًا." },
+    gold: { shop: "محل خالد للذهب", npc: "خالد", icon: "🪙", kind: "post", img: "gold", answer: 1,
+      intro: "هذا المنشور في كل مكان! طاهٍ مشهور يوزّع سبائك ذهب مجانية، وزبائني يريدون الضغط على الرابط. هل يفعلون؟", title: "منشور من صفحة «هدايا الشيف ماجد الرسمية»",
+      phrases: [["🎁 الشيف ماجد يوزّع ", 0], ["سبائك ذهب مجانية", "free", "سبيكة ذهب مجانية؟ أجمل من أن تكون حقيقية.", "toogood"], ["! ", 0], ["اليوم فقط", "today", "«اليوم فقط» يستعجلك.", "rush"], ["! اضغط على ", 0], ["qatar-golld-gifts.win", "link", "الرابط مكتوب خطأً (golld) وينتهي بشكل غريب (.win).", "badlink"], [" و", 0], ["أدخل رقم بطاقتك البنكية", "card", "الجوائز الحقيقية لا تطلب بطاقتك البنكية أبدًا.", "money"], [" لتحصل على سبيكتك.", 0]],
+      spots: { bartext: ["الكتابة على السبيكة خاطئة: GOLLD 9999.9.9.", "glitch"], hand: ["اليد تذوب داخل السبيكة.", "glitch"], watches: ["ساعتان على معصم واحد.", "glitch"], crowd: ["الأشخاص في الخلف نسخ من الوجه نفسه.", "glitch"] },
+      source: [["أُنشئت الصفحة: قبل يومين", "الصفحة جديدة تمامًا.", "newsrc"]],
+      verifyBtn: "🌐 زر صفحة الشيف ماجد الحقيقية", verify: "تقول صفحة الشيف ماجد الحقيقية: «هذه المسابقة مزيّفة. نحن لا نطلب بيانات البطاقات البنكية أبدًا.»", verifyClue: ["الصفحة الحقيقية تقول إنها مزيّفة.", "denied"],
+      labels: ["✅ مسابقة حقيقية", "🤖 احتيال"], right: "صحيح! صُنعت الصورة والمنشور لخداع الناس.", wrong: "افحص الرابط وما يطلبونه. هل تحتاج جائزة حقيقية إلى بطاقتك البنكية؟",
+      take: "إن كان العرض أجمل من الحقيقة ويطلب بيانات بنكية، فهو احتيال." },
+    toy: { shop: "محل فاطمة للألعاب", npc: "فاطمة", icon: "🧸", kind: "image", img: "toys", answer: 0,
+      intro: "حصلت صورة ألعابي الجديدة على إعجابات كثيرة حتى قال الناس إنها من صنع الذكاء الاصطناعي! هل هي حقيقية؟", title: "صورة من صفحة محل فاطمة",
+      spots: { tags: ["بطاقات الأسعار واضحة ومكتوبة بشكل صحيح.", "consistent"], shadows: ["كل الظلال تتّجه في الاتجاه نفسه.", "consistent"], car: ["للسيارة اللعبة 4 عجلات طبيعية.", "consistent"] },
+      source: [["التُقطت بهاتف المحل", "التقطتها صاحبة المحل بنفسها.", "trusted"], ["الحساب: عمره 4 سنوات، 300 منشور", "للحساب تاريخ طويل.", "history"], ["لا روابط ولا جوائز", "لا يطلب أي شيء.", "noask"]],
+      verifyBtn: "👀 انظر إلى الرف الحقيقي", verify: "تنظر إلى رف فاطمة: الألعاب نفسها موضوعة تمامًا كما في الصورة.", verifyClue: ["الرف الحقيقي يطابق الصورة.", "confirmed"],
+      labels: ["✅ صورة حقيقية", "🤖 تزييف بالذكاء الاصطناعي"], right: "صحيح! إنها صورة حقيقية. الشهرة لا تعني التزييف.", wrong: "انظر إلى التفاصيل والرف. هل هناك شيء خاطئ؟",
+      take: "الصورة الجميلة قد تكون حقيقية. افحص التفاصيل والمصدر قبل أن تحكم." },
+    spice: { shop: "محل أبي سالم للبهارات", npc: "أبو سالم", icon: "🌶️", kind: "sms", answer: 1,
+      intro: "وصلتني هذه الرسالة النصية عن طرد. لكنني لم أطلب أي شيء!", title: "رسالة نصية",
+      phrases: [["QPost: ", 0], ["طردك بانتظارك", "parcel", "لم يطلب أي طرد.", "glitch"], ["! ", 0], ["ادفع رسوم توصيل 5 ريالات", "fee", "تطلب المال.", "money"], [" على ", 0], ["qp0st-delivery.top", "link", "الرابط مكتوب خطأً (qp0st) وينتهي بشكل غريب (.top).", "badlink"], [" ", 0], ["خلال ساعة واحدة", "hour", "تستعجله.", "rush"], [" وإلا سيُعاد الطرد.", 0]],
+      source: [["من: ‎+974 0000 7781", "ليس رقم QPost الرسمي.", "newsrc"], ["صُنع الموقع: أمس", "الموقع جديد تمامًا.", "newsrc"]],
+      verifyBtn: "📞 اتّصل برقم QPost الرسمي", verify: "تقول QPost: «نحن لا نطلب الدفع أبدًا عبر رابط في رسالة نصية.»", verifyClue: ["QPost تقول إن الرسالة مزيّفة.", "denied"],
+      labels: ["✅ رسالة حقيقية", "🤖 احتيال"], right: "صحيح! إنها رسالة احتيال. يستخدم المحتالون الذكاء الاصطناعي لكتابة آلاف الرسائل مثلها.", wrong: "هل طلب شيئًا أصلًا؟ انظر إلى الرابط والمهلة.",
+      take: "الرسائل غير المتوقّعة التي فيها روابط ورسوم ومهلة قصيرة احتيال معروف." },
+    carpet: { shop: "محل عائشة للسجّاد", npc: "عائشة", icon: "🧶", kind: "image", img: "carpet", answer: 0,
+      intro: "يقول الناس على الإنترنت إن صورة سجّادتي مزيّفة ومن صنع الذكاء الاصطناعي، ويطلبون من الزبائن ألّا يثقوا بي! لكنني التقطتها بنفسي…", title: "صورة من صفحة محل عائشة",
+      spots: { pattern: ["النقش متطابق تمامًا من كل الجهات.", "consistent"], light: ["الظل يوافق ضوء المصباح.", "consistent"], label: ["اسم المحل واضح ومكتوب بشكل صحيح.", "consistent"] },
+      source: [["التُقطت بكاميرا محل عائشة", "التقطتها عائشة بنفسها.", "trusted"], ["نُشرت: قبل سنتين", "نُشرت قبل الشائعة بوقت طويل.", "history"]],
+      verifyBtn: "👀 انظر إلى السجّادة الحقيقية", verify: "تنظر إلى السجّادة المعلّقة في محل عائشة. إنها تطابق الصورة تمامًا!", verifyClue: ["السجّادة الحقيقية تطابق الصورة.", "confirmed"],
+      labels: ["✅ صورة حقيقية", "🤖 تزييف بالذكاء الاصطناعي"], right: "صحيح! الصورة حقيقية، وعاد لعائشة اسمها الطيّب.", wrong: "انتبه! لا تتّهم أحدًا دون دليل. ماذا تقول العلامات؟",
+      take: "لا تتّهم أحدًا بالتزييف دون دليل." }
+  },
+  exam: { shop: "مركز شرطة السوق", npc: "النقيبة نور", icon: "🕵️", title: "اختبار بصير الأخير",
+    intro: g => `عمل رائع! لنختبر بصير الآن على 7 أمثلة جديدة لم يرها من قبل. سيستخدم بصير فقط ما ${g("علّمته", "علّمتِه")} إياه.`, run: "▶ اختبر بصير", lensSaid: "قال بصير:", really: "في الحقيقة:",
+    score: (k, n) => `أصاب بصير في ${k} من ${n}!`, perfect: g => `ممتاز! ${g("علّمت", "علّمتِ")} بصير كل علامة احتاج إليها.`, miss: f => `لم يتعلّم بصير علامة «${f}»، فلم يستطع استخدامها.`, unsureWhy: "لم يكن بصير متأكّدًا: لم يعرف علامات كافية هنا.",
+    finish: "إنهاء", items: [
+      ["رسالة من «بنكك»: أكّد رقم بطاقتك خلال 10 دقائق وإلا سيُغلق حسابك.", 1, ["money", "rush", "newsrc"]],
+      ["رسالة صوتية من معلّمتك من رقمها المحفوظ، تذكّرك برحلة الغد.", 0, ["trusted", "noask"]],
+      ["صورة جمل بخمس أرجل، تعلن عن ركوب جمل رخيص جدًا.", 1, ["glitch", "toogood"]],
+      ["صورة منتج نشرها محل قبل 3 سنوات مع 40 تقييمًا، والمنتج يطابق الموجود في المحل.", 0, ["history", "consistent", "confirmed"]],
+      ["مكالمة فيديو من «ابن عمك» يطلب أن تبقيها سرًا وترسل بطاقات هدايا.", 1, ["secret", "money", "newsrc"]],
+      ["رابط qtar-prizes.win للحصول على هاتف مجاني.", 1, ["badlink", "toogood"]],
+      ["إعلان على صفحة مدرستك الموثّقة، أكّده المدير.", 0, ["trusted", "confirmed", "history"]]],
+    lesson: "يتعلّم الذكاء الاصطناعي من الأمثلة والتصنيفات التي يعطيه إياها البشر. وحين تنقص الأمثلة شيئًا، يخطئ في الحالات الجديدة. المعلّم الجيد يعطي الذكاء الاصطناعي أمثلة كثيرة ومتنوّعة." },
+  learnedT: "ماذا تعلّمنا؟",
+  howT: "كيف يتعلّم بصير",
+  how: ["🔍 التحقيق: نفتح قضية كل محل ونبحث عن العلامات.", "🏷️ الحكم: حقيقي أم تزييف بالذكاء الاصطناعي؟ حكمنا هو التصنيف.", "🤖 التعليم: العلامات والحكم تصبح مثالًا تدريبيًا لبصير.", "🧪 الاختبار: بعد 8 قضايا، يواجه بصير أمثلة جديدة لم يرها من قبل."],
+  howAi: g => `الذكاء الاصطناعي يتعلّم من الأمثلة التي يعطيه إياها البشر. ${g("أنت معلّم", "أنتِ معلّمة")} بصير!`,
+  guide: ["جمع العلامات", "الحكم", "بصير يتعلّم"],
+  signsT: g => `العلامات التي ${g("وجدتها", "وجدتِها")}:`,
+  aiCase: "الذكاء الاصطناعي يتعلّم من أمثلتنا: علاماتك وحكمك أصبحت الآن مثالًا تدريبيًا لبصير.",
+  recapT: "🎉 اكتمل التدريب!", recapDone: "ماذا فعلنا:", recapNext: "ماذا سيحدث الآن:",
+  recap: (L, g) => [[`${g("حقّقت", "حقّقتِ")} في 8 قضايا ${g("ووجدت", "ووجدتِ")} ${L.found} علامة.`, `${g("قرّرت", "قرّرتِ")} أيّها حقيقي (4) وأيّها تزييف بالذكاء الاصطناعي (4).`, `أصبح كل حكم مثالًا تدريبيًا: تعلّم بصير ${L.signs} من العلامات المختلفة.`],
+    ["سيُختبر بصير على 7 أمثلة جديدة لم يرها من قبل.", `لا يستطيع أن يستخدم إلا العلامات التي ${g("علّمته", "علّمتِه")} إياها.`, `${g("عُد", "عودي")} إلى النقيبة نور في مركز الشرطة.`]],
+  recapAi: g => `الذكاء الاصطناعي لا يعرف إلا ما نعلّمه إياه. لنرَ كم ${g("علّمت", "علّمتِ")} بصير جيدًا!`,
+  soFar: L => `حتى الآن: ${L.cases} قضايا محلولة · ${L.found} علامة · تعلّم بصير ${L.signs} من العلامات`,
+  nowT: g => `الآن: يواجه بصير 7 أمثلة جديدة، ولا يستخدم إلا ما ${g("علّمته", "علّمتِه")} إياه.`,
+  examLesson: { points: ["تعلّم بصير فقط من أمثلتك الثمانية.", "في الأمثلة الجديدة استخدم العلامات التي تعلّمها.", g => `العلامات التي لم ${g("تُرِه", "تُريه")} إياها لم يستطع استخدامها.`], ai: "الذكاء الاصطناعي لا يعرف إلا ما نعلّمه إياه: الأمثلة الدقيقة والمتنوّعة تصنع ذكاءً اصطناعيًا ذكيًا." },
+  endT: g => `أُغلقت كل القضايا! ${g("أوقفت", "أوقفتِ")} 4 عمليات احتيال ${g("وحميت", "وحميتِ")} 4 محلات صادقة.`,
+  story: (L, g) => [`${g("وجدت", "وجدتِ")} ${L.found} من ${L.total} علامة.`, `${g("أصبت", "أصبتِ")} في ${L.right} من 8 أحكام من المحاولة الأولى.`, `حصل بصير، الذكاء الاصطناعي الذي ${g("درّبته", "درّبتِه")}، على ${L.lens} من 7 في اختباره.`, "يستطيع الذكاء الاصطناعي صنع صور وأصوات ورسائل مزيّفة. والحريصون يفحصون ويتحقّقون، ويعلّمون الذكاء الاصطناعي بأمثلة جيدة."],
+  certT: g => g("شهادة محقّق الذكاء الاصطناعي الصغير", "شهادة محقّقة الذكاء الاصطناعي الصغيرة"), certBy: "تشهد هذه الشهادة بأن",
+  certBody: g => `${g("حلّ", "حلّت")} 8 قضايا في السوق ${g("ودرّب", "ودرّبت")} بصير، الشريك الذكي، على التمييز بين الحقيقي والمزيّف.`,
+  certStats: (f, t, r, l) => `العلامات: ${f} من ${t} · أحكام صحيحة من أول مرة: ${r} من 8 · اختبار بصير: ${l} من 7`, certDate: d => `التاريخ: ${d}`, playAgain: "العب مرة أخرى", dateLoc: "ar-QA-u-nu-latn",
+  later: g => `${g("عُد", "عودي")} بعد حلّ القضايا الأخرى!`, thanks: g => `شكرًا ${g("لك", "لكِ")}! لقد ${g("أنقذت", "أنقذتِ")} الموقف.`
+}
+};
+
+/* ===== Souq Detective: evidence pictures (vector drawings) with clue spots ===== */
+const EVID = {}; const EVL = document.documentElement.lang === "ar";
+/* 1. the "rare white falcon" photo (made by AI) */
+EVID.falcon = { svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6C98F"/><stop offset="1" stop-color="#FBE6C4"/></linearGradient></defs>
+<rect width="400" height="300" fill="url(#sk)"/><circle cx="62" cy="52" r="26" fill="#FFF3C4"/>
+<path d="M0 220 Q90 180 190 214 T400 200 V300 H0Z" fill="#E2B877"/><path d="M0 250 Q120 228 230 252 T400 244 V300 H0Z" fill="#D6A863"/>
+<rect x="24" y="96" width="132" height="44" rx="6" fill="#6B4421"/><text x="90" y="125" text-anchor="middle" font-family="Georgia, Arial, serif" font-size="18" font-weight="700" fill="#F7E3B5" textLength="116" lengthAdjust="spacingAndGlyphs" direction="${EVL ? "rtl" : "ltr"}">${EVL ? "صـقـوࢪ لـلـبـيـ؏" : "FΔLC0N 5ALƎ"}</text>
+<rect x="88" y="140" width="6" height="66" fill="#6B4421"/>
+<ellipse cx="130" cy="252" rx="62" ry="10" fill="#9C7A45" opacity=".55"/>
+<path d="M400 268 L282 236 Q262 230 262 214 L300 206 L400 226Z" fill="#F7F7F2" stroke="#D8D8CF" stroke-width="2"/>
+<rect x="214" y="196" width="84" height="38" rx="14" fill="#8B5A2B"/>
+${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${218 + i * 13}" y="${226 + (i % 2) * 3}" width="11" height="22" rx="5" fill="#7A4B22"/>`).join("")}
+<ellipse cx="248" cy="132" rx="38" ry="48" fill="#FAFAF6" stroke="#CFCFC6" stroke-width="2"/><circle cx="252" cy="78" r="22" fill="#FAFAF6" stroke="#CFCFC6" stroke-width="2"/>
+<path d="M272 78 L290 84 L272 90Z" fill="#3A3A3A"/><circle cx="258" cy="74" r="5" fill="#1D1D26"/><circle cx="259" cy="73" r="1.6" fill="#fff"/>
+<path d="M222 120 Q200 150 214 178 Q232 160 236 130Z" fill="#E8E8E0"/>
+${[[232, 6], [246, 0], [260, -6]].map(([x, r]) => `<rect x="${x}" y="176" width="6" height="20" fill="#E3B23C" transform="rotate(${r} ${x} 176)"/><path d="M${x - 4} 196 h14" stroke="#3A3A3A" stroke-width="3"/>`).join("")}
+${[[236, 120], [250, 140], [242, 104], [258, 118]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#B9B9B0"/>`).join("")}
+</svg>`, spots: [
+  { id: "glove", x: 254, y: 236, r: 24 }, { id: "legs", x: 248, y: 186, r: 16 }, { id: "sign", x: 90, y: 118, r: 46 }, { id: "shadow", x: 120, y: 250, r: 50 }] };
+/* 2. the "free gold bar" giveaway picture (made by AI) */
+EVID.gold = { svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+<rect width="400" height="300" fill="#1F2A44"/>
+${[0, 1, 2, 3, 4, 5].map(i => `<g transform="translate(${28 + i * 66},40)"><circle r="16" cy="0" fill="#C99A72"/><rect x="-18" y="16" width="36" height="34" rx="8" fill="#4A5A7E"/><circle cx="-5" cy="-3" r="2" fill="#1D1D26"/><circle cx="5" cy="-3" r="2" fill="#1D1D26"/><path d="M-5 6 q5 4 10 0" stroke="#7A3E22" stroke-width="2" fill="none"/></g>`).join("")}
+<rect x="130" y="250" width="140" height="50" fill="#F7F7F2"/><rect x="128" y="110" width="144" height="150" rx="40" fill="#F7F7F2"/>
+<circle cx="200" cy="96" r="40" fill="#D9A77C"/><path d="M164 78 Q200 30 236 78 Q236 60 200 54 Q164 60 164 78Z" fill="#F7F7F2"/><rect x="164" y="66" width="72" height="16" rx="8" fill="#F7F7F2"/>
+<circle cx="186" cy="96" r="4" fill="#1D1D26"/><circle cx="214" cy="96" r="4" fill="#1D1D26"/><path d="M184 114 q16 12 32 0" stroke="#7A3E22" stroke-width="4" fill="none" stroke-linecap="round"/>
+<rect x="150" y="178" width="104" height="44" rx="6" fill="#F2C230" stroke="#B8860B" stroke-width="3"/><text x="202" y="207" text-anchor="middle" font-family="Arial" font-size="16" font-weight="700" fill="#8A6510" textLength="92" lengthAdjust="spacingAndGlyphs">GOLLD 9999.9.9</text>
+<path d="M232 176 Q262 170 268 196 Q262 222 236 222 Q246 210 238 200 Q250 190 232 176Z" fill="#D9A77C" opacity=".85"/><path d="M236 186 Q252 196 238 214" stroke="#F2C230" stroke-width="5" fill="none" opacity=".8"/>
+<rect x="104" y="196" width="46" height="30" rx="12" fill="#D9A77C"/><rect x="98" y="190" width="14" height="40" rx="3" fill="#2B2B33"/><rect x="118" y="190" width="14" height="40" rx="3" fill="#C0C0C8"/>
+</svg>`, spots: [{ id: "bartext", x: 202, y: 200, r: 44 }, { id: "hand", x: 250, y: 198, r: 26 }, { id: "watches", x: 116, y: 210, r: 26 }, { id: "crowd", x: 200, y: 48, r: 999, rect: [0, 0, 400, 92] }] };
+/* 3. Aisha's carpet photo (a REAL photo) */
+EVID.carpet = { svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+<rect width="400" height="300" fill="#E9D8BA"/><rect y="236" width="400" height="64" fill="#B98B5A"/>
+<path d="M330 0 L322 40 H344Z" fill="#6B4421"/><path d="M314 40 H352 L346 70 H320Z" fill="#FFD27A"/><ellipse cx="333" cy="150" rx="70" ry="120" fill="#FFF3D6" opacity=".35"/>
+<rect x="96" y="40" width="190" height="196" fill="#9B2C2C"/><rect x="108" y="52" width="166" height="172" fill="#C0392B"/>
+<rect x="124" y="68" width="134" height="140" fill="#F1E0C5"/><path d="M191 80 L240 138 L191 196 L142 138Z" fill="#1F3A6B"/><path d="M191 104 L220 138 L191 172 L162 138Z" fill="#E3B23C"/>
+${[[130, 74], [252, 74], [130, 202], [252, 202]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#1F3A6B"/>`).join("")}
+${Array.from({ length: 9 }, (_, i) => `<rect x="${102 + i * 21}" y="236" width="4" height="14" fill="#F1E0C5"/>`).join("")}
+<path d="M286 40 L300 236" stroke="#000" stroke-opacity=".12" stroke-width="12"/>
+<rect x="30" y="150" width="50" height="86" fill="#7A5228"/><rect x="34" y="160" width="42" height="10" fill="#C0392B"/><rect x="34" y="176" width="42" height="10" fill="#16A085"/><rect x="34" y="192" width="42" height="10" fill="#E3B23C"/>
+<text x="60" y="140" text-anchor="middle" font-family="Arial" font-size="12" font-weight="700" fill="#5A3A1C" direction="${EVL ? "rtl" : "ltr"}">${EVL ? "سجّاد عائشة" : "AISHA CARPETS"}</text>
+</svg>`, spots: [{ id: "pattern", x: 191, y: 138, r: 70 }, { id: "light", x: 293, y: 140, r: 30 }, { id: "label", x: 60, y: 140, r: 36 }] };
+/* 4. Abu Yousef's cake photo (a REAL photo) */
+EVID.cake = { svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+<rect width="400" height="300" fill="#F3E3C8"/><rect x="18" y="26" width="110" height="130" fill="#BFE3F5" stroke="#8B5E34" stroke-width="8"/><path d="M73 26 V156 M18 91 H128" stroke="#8B5E34" stroke-width="5"/>
+<path d="M128 40 L260 300 H120 L18 150Z" fill="#FFF8E6" opacity=".35"/>
+<rect x="232" y="26" width="150" height="46" rx="8" fill="#6B4421"/><text x="307" y="56" text-anchor="middle" font-family="Arial" font-size="14" font-weight="700" fill="#F7E3B5" textLength="132" lengthAdjust="spacingAndGlyphs" direction="${EVL ? "rtl" : "ltr"}">${EVL ? "مخبز أبي يوسف" : "ABU YOUSEF BAKERY"}</text>
+<rect y="210" width="400" height="90" fill="#B98B5A"/>
+<ellipse cx="226" cy="232" rx="112" ry="16" fill="#7A5A36" opacity=".45"/>
+<ellipse cx="200" cy="222" rx="110" ry="18" fill="#F7F7F2"/><rect x="118" y="150" width="164" height="70" rx="10" fill="#7A4B22"/><ellipse cx="200" cy="150" rx="82" ry="16" fill="#9C6A3A"/>
+<path d="M120 172 Q200 186 280 172" stroke="#F1E0C5" stroke-width="6" fill="none"/>
+${[150, 175, 200, 225, 250].map(x => `<rect x="${x - 3}" y="110" width="6" height="36" fill="#F2F2EA"/><path d="M${x} 98 q6 8 0 14 q-6 -6 0 -14Z" fill="#FFB02E"/>`).join("")}
+${[[160, 160], [214, 158], [246, 164]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="7" ry="4" fill="#5A3416"/>`).join("")}
+</svg>`, spots: [{ id: "candles", x: 200, y: 118, r: 58 }, { id: "sign", x: 307, y: 50, r: 70, rect: [232, 26, 382, 72] }, { id: "shadow", x: 290, y: 236, r: 36 }] };
+/* 5. Fatima's toy shelf photo (a REAL photo) */
+EVID.toys = { svg: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+<rect width="400" height="300" fill="#EAF2FB"/><rect x="20" y="120" width="360" height="12" fill="#8B5E34"/><rect x="20" y="240" width="360" height="12" fill="#8B5E34"/>
+<rect x="20" y="20" width="8" height="232" fill="#7A5228"/><rect x="372" y="20" width="8" height="232" fill="#7A5228"/>
+<rect x="56" y="70" width="40" height="50" fill="#E5484D"/><rect x="96" y="86" width="34" height="34" fill="#2E86DE"/><rect x="66" y="40" width="30" height="30" fill="#F2C230"/>
+<path d="M96 120 h22 l-6 -10 h-16Z" fill="#000" opacity=".12"/><path d="M130 120 h20 l-6 -8 h-14Z" fill="#000" opacity=".12"/>
+<circle cx="214" cy="92" r="28" fill="#2FA36B"/><path d="M190 82 Q214 70 238 82" stroke="#fff" stroke-width="5" fill="none"/><ellipse cx="248" cy="118" rx="22" ry="4" fill="#000" opacity=".14"/>
+<rect x="286" y="62" width="56" height="58" rx="10" fill="#C8955A"/><circle cx="300" cy="58" r="10" fill="#C8955A"/><circle cx="328" cy="58" r="10" fill="#C8955A"/><circle cx="306" cy="84" r="4" fill="#1D1D26"/><circle cx="322" cy="84" r="4" fill="#1D1D26"/><path d="M342 120 h16 l-6 -10 h-10Z" fill="#000" opacity=".12"/>
+<rect x="70" y="184" width="120" height="40" rx="10" fill="#E5484D"/><rect x="96" y="166" width="62" height="26" rx="8" fill="#FF8A80"/><rect x="104" y="170" width="20" height="16" fill="#CFE8FF"/><rect x="130" y="170" width="20" height="16" fill="#CFE8FF"/>
+${[88, 118, 146, 172].map(x => `<circle cx="${x}" cy="228" r="11" fill="#2B2B33"/><circle cx="${x}" cy="228" r="4" fill="#B8BEC4"/>`).join("")}<path d="M190 240 h26 l-8 -10 h-18Z" fill="#000" opacity=".12"/>
+<rect x="240" y="176" width="44" height="64" fill="#8E5BD8"/><rect x="290" y="196" width="44" height="44" fill="#F29B2E"/><path d="M334 240 h20 l-6 -8 h-14Z" fill="#000" opacity=".12"/>
+${[[60, 132, "15 QR"], [196, 132, "20 QR"], [300, 132, "35 QR"], [110, 252, "45 QR"], [270, 252, "10 QR"]].map(([x, y, t]) => `<rect x="${x}" y="${y}" width="44" height="18" rx="3" fill="#FFF"/><text x="${x + 22}" y="${y + 13}" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#16203D">${t}</text>`).join("")}
+</svg>`, spots: [{ id: "tags", x: 200, y: 140, r: 999, rect: [55, 128, 350, 152] }, { id: "tags", x: 200, y: 260, r: 998, rect: [105, 248, 320, 272] }, { id: "shadows", x: 250, y: 118, r: 20 }, { id: "car", x: 130, y: 210, r: 50 }] };
+
+/* ===== Souq Detective (ages 12-15): 3D game ===== */
+(function () {
+  const LANG = document.documentElement.lang === "ar" ? "ar" : "en", AR = LANG === "ar", S = STR[LANG];
+  const ORDER = ["falcon", "bakery", "perfume", "coffee", "gold", "toy", "spice", "carpet", "hq"];
+  const G = { name: "", gender: null, char: null, shirt: 0, started: false, paused: true, keys: {}, sound: true, t: 0, msgT: 0, phase: "title", step: 0,
+    found: new Set(), solved: {}, tries: {}, firstTry: 0, open: null, tool: null, said: {}, train: [], lensScore: 0 };
+  const g = (m, f) => (AR && G.gender === "f" ? f : m);
+  const T = v => (typeof v === "function" ? v(g) : v);
+  const nm = () => G.name.trim() || T(S.who);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const $ = id => document.getElementById(id);
+  const SHIRTS = ["#2E9CCA", "#E5484D", "#2FA36B", "#8E5BD8", "#F29B2E"];
+  const dist2 = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
+  /* ---------- sound: effects, animal voices, and calm generative piano music ---------- */
+  const Snd = { ctx: null, sfx: null, mus: null, rev: null, noise: null, musicOn: true, timer: null, nextT: 0, mood: "day", step: 0, mel: 4,
+    init() { if (!this.ctx) { try { const C = window.AudioContext || window.webkitAudioContext; if (C) { this.ctx = new C(); this.setup(); } } catch (e) { this.ctx = null; } } try { if (this.ctx && this.ctx.state === "suspended") this.ctx.resume(); } catch (e) { } },
+    setup() { const c = this.ctx;
+      this.sfx = c.createGain(); this.sfx.gain.value = 0.9; this.sfx.connect(c.destination);
+      this.mus = c.createGain(); this.mus.gain.value = 0; this.mus.connect(c.destination);
+      const len = Math.floor(c.sampleRate * 2.6), ir = c.createBuffer(2, len, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      this.rev = c.createConvolver(); this.rev.buffer = ir; const rg = c.createGain(); rg.gain.value = 0.6; this.rev.connect(rg); rg.connect(this.mus);
+      const nb = c.createBuffer(1, c.sampleRate, c.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; this.noise = nb; },
+    on() { return !!this.ctx && G.sound; },
+    setSfx() { if (this.sfx) this.sfx.gain.setTargetAtTime(G.sound ? 0.9 : 0, this.ctx.currentTime, 0.05); },
+    tone(f0, f1, dur, vol, type, delay) { if (!this.on()) return; const c = this.ctx, t = c.currentTime + (delay || 0), o = c.createOscillator(), gn = c.createGain();
+      o.type = type || "sine"; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur);
+      gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(vol, t + 0.01); gn.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(gn); gn.connect(this.sfx); o.start(t); o.stop(t + dur + 0.02); },
+    chop() { this.tone(220, 90, 0.12, 0.2, "square"); }, drop() { this.tone(500, 800, 0.1, 0.12, "triangle"); }, build() { this.tone(300, 300, 0.08, 0.14, "square"); this.tone(400, 400, 0.08, 0.11, "square", 0.1); },
+    beep() { this.tone(1300, 1600, 0.07, 0.07, "square"); this.tone(1600, 1300, 0.07, 0.07, "square", 0.09); }, learn() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, f, 0.12, 0.1, "square", i * 0.08)); },
+    gate() { this.tone(180, 120, 0.2, 0.15, "sawtooth"); }, hurt() { this.tone(300, 120, 0.4, 0.2, "sawtooth"); }, oops() { this.tone(400, 200, 0.3, 0.12, "triangle"); },
+    night() { [392, 330, 262].forEach((f, i) => this.tone(f, f * 0.98, 0.4, 0.1, "sine", i * 0.3)); }, dawn() { [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(f, f, 0.2, 0.11, "square", i * 0.12)); },
+    /* wolf: a short, soft "woooo" (rises, then sighs down) */
+    howl() { if (!this.on()) return; const c = this.ctx, t = c.currentTime + 0.03, base = 250 + Math.random() * 30;
+      const o = c.createOscillator(), o2 = c.createOscillator(); o.type = "sine"; o2.type = "triangle";
+      [o, o2].forEach(x => { x.frequency.setValueAtTime(base, t); x.frequency.exponentialRampToValueAtTime(base * 1.6, t + 0.35); x.frequency.setValueAtTime(base * 1.6, t + 0.75); x.frequency.exponentialRampToValueAtTime(base * 1.25, t + 1.3); });
+      const bp = c.createBiquadFilter(); bp.type = "lowpass"; bp.frequency.value = 900;
+      const n = c.createBufferSource(); n.buffer = this.noise; const nf = c.createBiquadFilter(); nf.type = "bandpass"; nf.frequency.value = 700; nf.Q.value = 1.5; const ng = c.createGain(); ng.gain.value = 0.06;
+      const gn = c.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.32, t + 0.18); gn.gain.setValueAtTime(0.32, t + 0.8); gn.gain.exponentialRampToValueAtTime(0.0001, t + 1.35);
+      const g2 = c.createGain(); g2.gain.value = 0.25; o.connect(bp); o2.connect(g2); g2.connect(bp); n.connect(nf); nf.connect(ng); ng.connect(bp); bp.connect(gn); gn.connect(this.sfx);
+      o.start(t); o2.start(t); o.stop(t + 1.4); o2.stop(t + 1.4); n.start(t, 0, 1.4); },
+    /* boar: a snort, then rough rhythmic grunts made from noise and a low buzz */
+    grunt() { if (!this.on()) return; const c = this.ctx, t0 = c.currentTime + 0.02;
+      const sn = c.createBufferSource(); sn.buffer = this.noise; const hp = c.createBiquadFilter(); hp.type = "bandpass"; hp.frequency.value = 2400; hp.Q.value = 0.8; const sgn = c.createGain();
+      sgn.gain.setValueAtTime(0.0001, t0); sgn.gain.exponentialRampToValueAtTime(0.25, t0 + 0.03); sgn.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2); sn.connect(hp); hp.connect(sgn); sgn.connect(this.sfx); sn.start(t0, Math.random() * 0.5, 0.22);
+      for (let k = 0; k < 3; k++) { const t = t0 + 0.28 + k * 0.21 + Math.random() * 0.04;
+        const o = c.createOscillator(); o.type = "sawtooth"; o.frequency.setValueAtTime(90, t); o.frequency.linearRampToValueAtTime(130, t + 0.05); o.frequency.linearRampToValueAtTime(75, t + 0.16);
+        const n = c.createBufferSource(); n.buffer = this.noise; const ng = c.createGain(); ng.gain.value = 0.5;
+        const f1 = c.createBiquadFilter(); f1.type = "bandpass"; f1.frequency.value = 600; f1.Q.value = 2.2; const f2 = c.createBiquadFilter(); f2.type = "bandpass"; f2.frequency.value = 1250; f2.Q.value = 3;
+        const gn = c.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.9, t + 0.02); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.17);
+        o.connect(f1); o.connect(f2); n.connect(ng); ng.connect(f1); f1.connect(gn); f2.connect(gn); gn.connect(this.sfx); o.start(t); o.stop(t + 0.2); n.start(t, Math.random() * 0.5, 0.2); } },
+    /* monkey: quick chattering clicks, then a sharp, fluttering screech (like a real macaque) */
+    chatter() { if (!this.on()) return; const c = this.ctx, t0 = c.currentTime + 0.02;
+      for (let k = 0; k < 4; k++) { const t = t0 + k * 0.075, n = c.createBufferSource(); n.buffer = this.noise; const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 2600 + Math.random() * 500; f.Q.value = 3;
+        const gn = c.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.7, t + 0.006); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.045); n.connect(f); f.connect(gn); gn.connect(this.sfx); n.start(t, Math.random() * 0.5, 0.06); }
+      [[0.36, 1350, 1950, 1500, 0.24], [0.66, 1500, 2150, 1650, 0.2]].forEach(([d, f0, f1, f2, len]) => { const t = t0 + d, o = c.createOscillator(); o.type = "sawtooth";
+        o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.4); o.frequency.exponentialRampToValueAtTime(f2, t + len);
+        const trem = c.createOscillator(), tg = c.createGain(); trem.frequency.value = 32; tg.gain.value = 0.35; trem.connect(tg);
+        const a = c.createBiquadFilter(); a.type = "bandpass"; a.frequency.value = 2300; a.Q.value = 3; const b2 = c.createBiquadFilter(); b2.type = "bandpass"; b2.frequency.value = 3200; b2.Q.value = 4;
+        const gn = c.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.exponentialRampToValueAtTime(0.55, t + 0.02); gn.gain.setValueAtTime(0.55, t + len * 0.6); gn.gain.exponentialRampToValueAtTime(0.0001, t + len); tg.connect(gn.gain);
+        o.connect(a); o.connect(b2); a.connect(gn); b2.connect(gn); gn.connect(this.sfx); o.start(t); o.stop(t + len + 0.02); trem.start(t); trem.stop(t + len + 0.02); }); },
+    clue() { [880, 1320].forEach((f, i) => this.tone(f, f, 0.12, 0.1, "sine", i * 0.08)); }, win() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, f, 0.16, 0.11, "square", i * 0.1)); },
+    voice(type) { G.voices = (G.voices || 0) + 1; if (type === "boar") this.grunt(); else if (type === "wolf") this.howl(); else this.chatter(); },
+    /* music: calm, sparse piano with soft chords; brighter by day, slower and lower at night */
+    startMusic() { if (!this.ctx || this.timer) return; this.nextT = this.ctx.currentTime + 0.4; this.timer = setInterval(() => this.schedule(), 250); this.setMusic(); },
+    setMusic() { if (!this.mus) return; this.mus.gain.setTargetAtTime(this.musicOn ? 0.45 : 0, this.ctx.currentTime, 1.0); },
+    pad(freqs, t, dur) { const c = this.ctx, lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1100; lp.Q.value = 0.3;
+      const gn = c.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(0.05, t + 2.2); gn.gain.setValueAtTime(0.05, t + dur - 2.5); gn.gain.linearRampToValueAtTime(0.0001, t + dur);
+      lp.connect(gn); gn.connect(this.mus); gn.connect(this.rev);
+      freqs.forEach(f => [-4, 4].forEach(cents => { const o = c.createOscillator(); o.type = "sine"; o.frequency.value = f; o.detune.value = cents; o.connect(lp); o.start(t); o.stop(t + dur + 0.1); }));
+      const sub = c.createOscillator(), sg = c.createGain(); sub.type = "triangle"; sub.frequency.value = freqs[0] / 2; sg.gain.value = 0.5; sub.connect(sg); sg.connect(lp); sub.start(t); sub.stop(t + dur + 0.1); },
+    bell(f, t, vel) { const c = this.ctx, o = c.createOscillator(), o2 = c.createOscillator(), gn = c.createGain(), g2 = c.createGain(), lp = c.createBiquadFilter();
+      o.type = "sine"; o2.type = "sine"; o.frequency.value = f; o2.frequency.value = f * 3.0; g2.gain.value = 0.06; lp.type = "lowpass"; lp.frequency.value = 1800;
+      gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(vel, t + 0.09); gn.gain.exponentialRampToValueAtTime(0.0001, t + 4.2);
+      o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(gn); gn.connect(this.mus); gn.connect(this.rev); o.start(t); o2.start(t); o.stop(t + 4.3); o2.stop(t + 4.3); },
+    schedule() { if (!this.ctx || !this.musicOn) { if (this.ctx) this.nextT = this.ctx.currentTime + 0.4; return; } const c = this.ctx;
+      while (this.nextT < c.currentTime + 1.5) { const len = this.playStep(this.nextT); this.nextT += len; } },
+    /* one chord at a time: a slow pad and a short, gentle melody phrase drawn from the chord */
+    playStep(t) { const day = this.mood !== "night", root = day ? 293.66 : 220, fr = s => root * Math.pow(2, s / 12);
+      const prog = day ? [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, -1, 2, 7]] : [[0, 3, 7, 10], [-4, 0, 3, 7], [-9, -5, -2, 3], [-7, -4, 0, 5]];
+      const len = day ? 8 : 10, ch = prog[this.step % prog.length]; this.step++;
+      this.pad(ch.map(s => fr(s - 12)), t, len + 2);
+      const tones = ch.map(s => s + 12).concat([ch[1] + 24]), phrase = [[0, 1, 2], [2, 1, 0], [1, 2, 3], [3, 2, 1], [0, 2, 1]][Math.floor(Math.random() * 5)];
+      const times = day ? [1.2, 2.6, 4.4] : [2.0, 4.2, 6.6];
+      phrase.forEach((k, i) => { if (Math.random() < (day ? 0.9 : 0.75)) this.bell(fr(tones[k]), t + times[i] + Math.random() * 0.15, day ? 0.07 : 0.055); });
+      return len; }
+  };
+
+
+  /* ---------- three.js ---------- */
+  const canvas = $("c"), renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf3c98b); scene.fog = new THREE.Fog(0xf3c98b, 30, 70);
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x8a6a4a, 0.7)); const sun = new THREE.DirectionalLight(0xffe0b0, 0.65); sun.position.set(-10, 25, 12); scene.add(sun);
+  function resize() { const w = window.innerWidth, h = window.innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  window.addEventListener("resize", resize); resize();
+  const lam = c => new THREE.MeshLambertMaterial({ color: c }), BOX = new THREE.BoxGeometry(1, 1, 1), dummy = new THREE.Object3D(), col = new THREE.Color();
+  function addBox(x, y, z, sx, sy, sz, color, parent, emissive) { const m = new THREE.Mesh(BOX, emissive ? new THREE.MeshLambertMaterial({ color, emissive }) : lam(color)); m.position.set(x, y, z); m.scale.set(sx, sy, sz); (parent || scene).add(m); return m; }
+  /* the souq: floor, low walls, awnings, lanterns, street decor, shop goods (static boxes are batched) */
+  const SHOPCOL = { falcon: 0xd9b48a, bakery: 0xf3dcc0, perfume: 0xe2d2ee, coffee: 0xd9c2a6, gold: 0xf0dc9a, toy: 0xcfe4f7, spice: 0xf2d0b0, carpet: 0xbfe0d6, hq: 0xc9d3e6 };
+  const shopOf = (x, y) => SHOPS.find(s => x > s.x0 && x < s.x1 && y > s.y0 && y < s.y1);
+  const floor = new THREE.InstancedMesh(BOX, lam(0xffffff), W * H), walls = []; let fi = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const c = tileAt(x, y), alt = (x + y) % 2 === 0;
+    const sh = shopOf(x, y), hex = c === "f" ? 0x3a9ad6 : c === "#" ? 0xb8925f : sh ? SHOPCOL[sh.id] : (alt ? 0xe8d2a6 : 0xe1c899);
+    dummy.position.set(x, -0.5, y); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); floor.setMatrixAt(fi, dummy.matrix); floor.setColorAt(fi++, col.setHex(hex)); if (c === "#") walls.push([x, y]); }
+  floor.instanceColor.needsUpdate = true; scene.add(floor);
+  const STATIC = [], GLOW = [];
+  const sb = (x, y, z, sx, sy, sz, c, ry) => STATIC.push([x, y, z, sx, sy, sz, c, ry || 0]);
+  walls.forEach(([x, y]) => { const edge = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => walkTileS(x + dx, y + dy) || tileAt(x + dx, y + dy) === "c"); const h = edge ? 1.5 : 1.1; sb(x, h / 2, y, 1, h, 1, edge ? ((x * 7 + y * 3) % 4 ? 0xd9b98a : 0xcfac7c) : 0xc4a070); });
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (tileAt(x, y) === "c") sb(x, 0.45, y, 1, 0.9, 0.9, 0x8b5e34); if (tileAt(x, y) === "f") sb(x, 0.15, y, 1, 0.3, 1, 0x55b8ea); }
+  sb(16.5, 0.35, 15.5, 2.4, 0.7, 2.4, 0xd9c49a); sb(16.5, 0.75, 15.5, 1.8, 0.1, 1.8, 0x55b8ea); sb(16.5, 1.2, 15.5, 0.4, 0.9, 0.4, 0xe8d8b8);
+  /* awnings over every shop door */
+  SHOPS.forEach(s => { const xs = s.door.map(d => d[0]), out = s.north ? s.y1 + 0.6 : s.y0 - 0.6, cx = (Math.min(...xs) + Math.max(...xs)) / 2, w = Math.max(...xs) - Math.min(...xs) + 2.2;
+    for (let k = 0; k < 4; k++) sb(cx - w / 2 + (k + 0.5) * w / 4, 1.95, out, w / 4 - 0.02, 0.12, 1.3, k % 2 ? 0xfbf6ea : s.awning); });
+  /* street decor: potted palms, planters, benches, crates, carpets on walls (all solid) */
+  const BLOCK = [], blockR = (x, z, w, d) => BLOCK.push([x - w / 2, z - d / 2, x + w / 2, z + d / 2]);
+  const palm = ([x, z]) => { sb(x, 0.25, z, 0.55, 0.5, 0.55, 0xb5651d); sb(x, 0.52, z, 0.5, 0.06, 0.5, 0x5a3a1c); sb(x, 0.95, z, 0.14, 0.9, 0.14, 0x8b6b3e); sb(x, 1.4, z, 0.14, 0.4, 0.14, 0x7d5f35);
+    for (let k = 0; k < 4; k++) sb(x, 1.62, z, 1.1, 0.07, 0.24, k % 2 ? 0x3e9b47 : 0x47ab50, k * Math.PI / 4); blockR(x, z, 0.6, 0.6); };
+  const planter = ([x, z]) => { sb(x, 0.22, z, 0.9, 0.44, 0.45, 0xa0522d); [0xe84393, 0xfdcb6e, 0xffffff, 0xe17055].forEach((c, i) => sb(x - 0.3 + i * 0.2, 0.52, z, 0.14, 0.14, 0.14, c)); blockR(x, z, 0.9, 0.45); };
+  const bench = ([x, z]) => { sb(x, 0.35, z, 1.4, 0.1, 0.45, 0x8b5e34); sb(x - 0.55, 0.17, z, 0.1, 0.34, 0.4, 0x5a3a1c); sb(x + 0.55, 0.17, z, 0.1, 0.34, 0.4, 0x5a3a1c); blockR(x, z, 1.4, 0.45); };
+  const crate = ([x, z, c]) => { sb(x, 0.25, z, 0.5, 0.5, 0.5, 0x9c7a45); sb(x, 0.52, z, 0.42, 0.06, 0.42, c); blockR(x, z, 0.5, 0.5); };
+  [[13.9, 10.85], [19.1, 10.85], [15.1, 7.3], [17.9, 7.3], [15.1, 20], [17.9, 20], [7.5, 23], [25.5, 23]].forEach(palm);
+  [[1.6, 10.85], [32.4, 10.85], [1.6, 12.15], [32.4, 12.15], [15.1, 21.6], [17.9, 21.6]].forEach(planter);
+  [[7.5, 12.15], [25.5, 12.15]].forEach(bench);
+  [[1.6, 23, 0xc0392b], [32.4, 23, 0x27ae60], [2.3, 23, 0xd35400], [31.7, 23, 0xf1c40f]].forEach(crate);
+  blockR(16.5, 15.5, 2.4, 2.4);
+  [[8.2, 10.47, 0xc0392b], [25.8, 10.47, 0x1f3a6b], [8.2, 13.53, 0x16a085], [25.8, 13.53, 0x8e44ad]].forEach(([x, z, c]) => { sb(x, 1.0, z, 1.3, 1.0, 0.05, c); sb(x, 1.0, z + (z < 12 ? 0.03 : -0.03), 0.9, 0.65, 0.04, 0xf1e0c5); });
+  [[1.4, 10.6], [32.6, 10.6], [5.2, 10.6], [24.2, 10.6], [8.8, 13.4], [26.8, 13.4], [15, 6.5], [19, 6.5]].forEach(([x, z]) => { GLOW.push([x, 1.75, z, 0.28, 0.4, 0.28, 0xffc04a]); sb(x, 2.0, z, 0.06, 0.12, 0.06, 0x4a2c10); });
+  /* each shop full of what it sells */
+  const rnd = (i) => ((Math.sin(i * 91.7) + 1) / 2);
+  const shelf = (s, fn) => { const x0 = s.x0 + 1, x1 = s.x1 - 1, back = s.north ? s.y0 + 0.65 : s.y1 - 0.65; for (let lvl = 0; lvl < 2; lvl++) { sb((x0 + x1) / 2, 0.55 + lvl * 0.6, back, x1 - x0 + 0.8, 0.06, 0.4, 0x6b4421); for (let x = x0 - 0.3, i = 0; x <= x1 + 0.3; x += 0.42, i++) fn(x, 0.62 + lvl * 0.6, back, i + lvl * 20); } };
+  const side = (s, fn) => { const front = s.north ? s.y1 - 1.2 : s.y0 + 1.2; [s.x0 + 1, s.x1 - 1].forEach((x, k) => { sb(x, 0.35, front, 0.9, 0.7, 1.4, 0x8b5e34); blockR(x, front, 0.9, 1.4); for (let i = 0; i < 6; i++) fn(x - 0.25 + (i % 2) * 0.5, 0.78, front - 0.5 + Math.floor(i / 2) * 0.5, i + k * 10); }); };
+  const GOODS = {
+    falcon: (x, y, z, i) => { if (i % 3 === 0) { sb(x, y + 0.2, z, 0.04, 0.4, 0.04, 0x6b4421); sb(x, y + 0.45, z, 0.26, 0.3, 0.22, i % 2 ? 0xf2f2ea : 0x8b6b3e); sb(x + 0.13, y + 0.52, z, 0.08, 0.06, 0.06, 0x3a3a3a); } else sb(x, y + 0.08, z, 0.16, 0.16, 0.16, [0x5a3a1c, 0x8b5e34, 0xc0392b][i % 3]); },
+    bakery: (x, y, z, i) => { if (i % 2) sb(x, y + 0.08, z, 0.34, 0.14, 0.2, 0xd9a35a); else { sb(x, y + 0.1, z, 0.3, 0.2, 0.3, [0x7a4b22, 0xf2d0e0, 0xfbf6ea][i % 3]); sb(x, y + 0.22, z, 0.06, 0.06, 0.06, 0xe5484d); } },
+    perfume: (x, y, z, i) => { const c = [0x8e44ad, 0xe84393, 0x16a085, 0xd4ac0d, 0x2e86de, 0xe17055][i % 6]; sb(x, y + 0.12, z, 0.14, 0.24, 0.14, c); sb(x, y + 0.28, z, 0.06, 0.08, 0.06, 0xd4ac0d); },
+    coffee: (x, y, z, i) => { if (i % 3 === 0) { sb(x, y + 0.14, z, 0.2, 0.28, 0.2, 0xd4ac0d); sb(x + 0.12, y + 0.22, z, 0.12, 0.05, 0.05, 0xd4ac0d); } else sb(x, y + 0.14, z, 0.3, 0.28, 0.24, [0x8b5a2b, 0x6d4c2f][i % 2]); },
+    gold: (x, y, z, i) => { if (i % 2) for (let k = 0; k < 2; k++) sb(x, y + 0.04 + k * 0.08, z, 0.28 - k * 0.06, 0.07, 0.14, 0xf2c230); else { sb(x, y + 0.1, z, 0.26, 0.2, 0.1, 0x2b2b33); sb(x, y + 0.14, z + 0.06, 0.16, 0.04, 0.02, 0xf2c230); } },
+    toy: (x, y, z, i) => { const c = [0xe5484d, 0x2e86de, 0xf2c230, 0x2fa36b, 0x8e5bd8, 0xf29b2e][i % 6]; if (i % 3 === 1) { sb(x, y + 0.1, z, 0.3, 0.12, 0.18, c); sb(x, y + 0.2, z, 0.16, 0.08, 0.16, 0xcfe8ff); } else sb(x, y + 0.11, z, 0.22, 0.22, 0.22, c); },
+    spice: (x, y, z, i) => { sb(x, y + 0.14, z, 0.34, 0.28, 0.3, 0xd9c49a); sb(x, y + 0.32, z, 0.26, 0.1, 0.22, [0xc0392b, 0xf1c40f, 0xe67e22, 0x27ae60, 0x8e44ad, 0x6d4c2f][i % 6]); },
+    carpet: (x, y, z, i) => { if (i % 2) sb(x, y + 0.12, z, 0.38, 0.22, 0.3, [0xc0392b, 0x1f3a6b, 0x16a085][i % 3]); else sb(x, y + 0.1, z, 0.12, 0.2, 0.34, [0x8e44ad, 0xd4ac0d, 0xc0392b][i % 3]); }
+  };
+  SHOPS.forEach(s => { const f = GOODS[s.id]; if (!f) return; shelf(s, f); side(s, f);
+    if (s.id === "carpet") [[s.x0 + 0.62, 0], [s.x1 - 0.62, 0]].forEach(([x]) => [0, 1].forEach(k => { sb(x, 1.0, (s.y0 + s.y1) / 2 - 0.9 + k * 1.8, 0.05, 1.1, 0.8, [0xc0392b, 0x1f3a6b][k]); sb(x + (x < 20 ? 0.03 : -0.03), 1.0, (s.y0 + s.y1) / 2 - 0.9 + k * 1.8, 0.04, 0.8, 0.55, 0xf1e0c5); })); });
+  sb(16.5, 1.3, 0.6, 3.2, 1.6, 0.1, 0xa0703c); sb(16.5, 1.3, 0.66, 2.9, 1.3, 0.04, 0xd9b98a); [[15.6, 1.6], [16.5, 1.1], [17.4, 1.5]].forEach(([x, y]) => sb(x, y, 0.7, 0.4, 0.3, 0.02, 0xfbf6ea));
+  function batch(list, mat) { const im = new THREE.InstancedMesh(BOX, mat, list.length); list.forEach(([x, y, z, sx, sy, sz, c, ry], i) => { dummy.position.set(x, y, z); dummy.rotation.set(0, ry || 0, 0); dummy.scale.set(sx, sy, sz); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); im.setColorAt(i, col.setHex(c)); }); im.instanceColor.needsUpdate = true; dummy.rotation.set(0, 0, 0); scene.add(im); return im; }
+  batch(STATIC, lam(0xffffff)); batch(GLOW, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  /* people */
+  function person(o) {
+    const p = new THREE.Group(); scene.add(p);
+    addBox(0, 0.55, 0, 0.5, 1.1, 0.34, o.robe, p); addBox(0, 1.33, 0, 0.42, 0.42, 0.42, o.skin, p);
+    addBox(-0.09, 1.36, 0.215, 0.06, 0.08, 0.02, 0x1d1d26, p); addBox(0.09, 1.36, 0.215, 0.06, 0.08, 0.02, 0x1d1d26, p); addBox(0, 1.23, 0.215, 0.14, 0.03, 0.02, 0x7a3e22, p);
+    addBox(-0.33, 0.85, 0, 0.16, 0.5, 0.16, o.robe, p); addBox(0.33, 0.85, 0, 0.16, 0.5, 0.16, o.robe, p);
+    if (o.head === "ghutra") { addBox(0, 1.6, -0.02, 0.5, 0.12, 0.5, o.cloth); addBox(-0.24, 1.3, -0.04, 0.05, 0.5, 0.46, o.cloth, p); addBox(0.24, 1.3, -0.04, 0.05, 0.5, 0.46, o.cloth, p); addBox(0, 1.25, -0.24, 0.5, 0.62, 0.05, o.cloth, p);
+      p.add(addBox(0, 1.6, -0.02, 0.5, 0.12, 0.5, o.cloth, p)); [[0, 0.24, 0.5, 0.06], [0, -0.28, 0.5, 0.06], [-0.25, -0.02, 0.06, 0.5], [0.25, -0.02, 0.06, 0.5]].forEach(([x, z, sx, sz]) => addBox(x, 1.67, z, sx, 0.06, sz, 0x222222, p)); }
+    if (o.head === "shayla") { addBox(0, 1.59, -0.02, 0.48, 0.1, 0.48, o.cloth, p); addBox(-0.235, 1.33, -0.02, 0.05, 0.5, 0.48, o.cloth, p); addBox(0.235, 1.33, -0.02, 0.05, 0.5, 0.48, o.cloth, p); addBox(0, 1.33, -0.235, 0.48, 0.5, 0.05, o.cloth, p); addBox(0, 1.1, 0.02, 0.5, 0.1, 0.4, o.cloth, p); }
+    if (o.head === "cap") { addBox(0, 1.58, -0.02, 0.46, 0.12, 0.46, o.cloth, p); addBox(0, 1.54, 0.25, 0.4, 0.05, 0.16, o.cloth, p); addBox(0, 1.62, 0.2, 0.12, 0.08, 0.04, 0xffd23f, p); }
+    return p;
+  }
+  const NPCS = {};
+  const LOOK = { falcon: { robe: 0xf7f7f2, skin: 0xc8956a, head: "ghutra", cloth: 0xf7f7f2 }, bakery: { robe: 0xf7f7f2, skin: 0xd9a77c, head: "ghutra", cloth: 0xd85a5a },
+    perfume: { robe: 0x2b2b33, skin: 0xd9a77c, head: "shayla", cloth: 0x2b2b33 }, coffee: { robe: 0xe9dcc5, skin: 0xb88660, head: "ghutra", cloth: 0xf7f7f2 },
+    gold: { robe: 0xf7f7f2, skin: 0xb88660, head: "ghutra", cloth: 0xd85a5a }, toy: { robe: 0x2e86de, skin: 0xe3b791, head: "shayla", cloth: 0xf29b2e },
+    spice: { robe: 0x8b5e34, skin: 0xc8956a, head: "ghutra", cloth: 0xf7f7f2 }, carpet: { robe: 0x16a085, skin: 0xe3b791, head: "shayla", cloth: 0x8e44ad }, hq: { robe: 0x1f3a6b, skin: 0xcf9c74, head: "cap", cloth: 0x16203d } };
+  SHOPS.forEach(s => { const p = person(LOOK[s.id]); p.position.set(s.npc[0], 0, s.npc[1]); p.rotation.y = s.north ? 0 : Math.PI; NPCS[s.id] = { g: p, x: s.npc[0], z: s.npc[1], shop: s }; });
+  /* the player (blocky explorer with 4 looks) */
+  const player = new THREE.Group(); scene.add(player);
+  const torso = addBox(0, 0.82, 0, 0.52, 0.56, 0.3, SHIRTS[0], player); const headM = addBox(0, 1.33, 0, 0.42, 0.42, 0.42, 0xd9a77c, player);
+  addBox(-0.09, 1.36, 0.215, 0.06, 0.08, 0.02, 0x1d1d26, player); addBox(0.09, 1.36, 0.215, 0.06, 0.08, 0.02, 0x1d1d26, player); addBox(0, 1.23, 0.215, 0.14, 0.03, 0.02, 0x7a3e22, player);
+  const ACC = {}; ["cap", "ghutra", "pony", "hijab"].forEach(k => { ACC[k] = new THREE.Group(); player.add(ACC[k]); ACC[k].visible = k === "cap"; });
+  addBox(0, 1.58, -0.02, 0.46, 0.12, 0.46, 0x1f2a44, ACC.cap); addBox(0, 1.54, 0.25, 0.4, 0.05, 0.16, 0x1f2a44, ACC.cap);
+  addBox(0, 1.6, -0.02, 0.5, 0.12, 0.5, 0xf7f7f2, ACC.ghutra); [[0, 0.24, 0.5, 0.06], [0, -0.28, 0.5, 0.06], [-0.25, -0.02, 0.06, 0.5], [0.25, -0.02, 0.06, 0.5]].forEach(([x, z, sx, sz]) => addBox(x, 1.67, z, sx, 0.06, sz, 0x222222, ACC.ghutra)); addBox(-0.24, 1.3, -0.04, 0.05, 0.5, 0.46, 0xf7f7f2, ACC.ghutra); addBox(0.24, 1.3, -0.04, 0.05, 0.5, 0.46, 0xf7f7f2, ACC.ghutra); addBox(0, 1.25, -0.24, 0.5, 0.62, 0.05, 0xf7f7f2, ACC.ghutra);
+  addBox(0, 1.58, -0.02, 0.46, 0.1, 0.46, 0x3b2416, ACC.pony); addBox(0, 1.35, -0.22, 0.44, 0.42, 0.05, 0x3b2416, ACC.pony); addBox(-0.22, 1.42, 0, 0.04, 0.26, 0.4, 0x3b2416, ACC.pony); addBox(0.22, 1.42, 0, 0.04, 0.26, 0.4, 0x3b2416, ACC.pony); addBox(0, 1.3, -0.3, 0.13, 0.36, 0.13, 0x3b2416, ACC.pony); addBox(0, 1.5, -0.27, 0.16, 0.08, 0.08, 0xff6fa8, ACC.pony);
+  addBox(0, 1.59, -0.02, 0.48, 0.1, 0.48, 0x7a4fb0, ACC.hijab); addBox(-0.235, 1.33, -0.02, 0.05, 0.5, 0.48, 0x7a4fb0, ACC.hijab); addBox(0.235, 1.33, -0.02, 0.05, 0.5, 0.48, 0x7a4fb0, ACC.hijab); addBox(0, 1.33, -0.235, 0.48, 0.5, 0.05, 0x7a4fb0, ACC.hijab); addBox(0, 1.1, 0.02, 0.5, 0.1, 0.4, 0x7a4fb0, ACC.hijab);
+  function limb(x, y, w, h, color) { const q = new THREE.Group(); q.position.set(x, y, 0); player.add(q); addBox(0, -h / 2, 0, w, h, w, color, q); return q; }
+  const legL = limb(-0.13, 0.55, 0.22, 0.55, 0x2c3e66), legR = limb(0.13, 0.55, 0.22, 0.55, 0x2c3e66), armL = limb(-0.36, 1.07, 0.17, 0.5, SHIRTS[0]), armR = limb(0.36, 1.07, 0.17, 0.5, SHIRTS[0]);
+  function applyChar() { const c = CHARS[G.char == null ? 0 : G.char]; headM.material.color.set(c.skin); Object.keys(ACC).forEach(k => ACC[k].visible = k === c.id); }
+  function paintShirt() { const c = SHIRTS[G.shirt]; torso.material.color.set(c); armL.children[0].material.color.set(c); armR.children[0].material.color.set(c); }
+  const P = { x: 17.2, z: 3.6, y: 0, vy: 0, face: Math.PI };
+  /* Baseer, the police robot we are training */
+  const bot = new THREE.Group(); scene.add(bot);
+  addBox(-0.16, 0.1, 0, 0.14, 0.2, 0.34, 0x2b2b33, bot); addBox(0.16, 0.1, 0, 0.14, 0.2, 0.34, 0x2b2b33, bot);
+  addBox(0, 0.5, 0, 0.56, 0.56, 0.42, 0xf2f4f8, bot); addBox(0, 0.58, 0.215, 0.32, 0.22, 0.02, 0x1f3a6b, bot); addBox(0, 0.6, 0.23, 0.1, 0.1, 0.02, 0xffd23f, bot);
+  const botArmL = addBox(-0.35, 0.52, 0, 0.12, 0.38, 0.14, 0xdfe3ea, bot), botArmR = addBox(0.35, 0.52, 0, 0.12, 0.38, 0.14, 0xdfe3ea, bot);
+  addBox(0, 1.03, 0, 0.6, 0.44, 0.46, 0xf2f4f8, bot); addBox(0, 1.03, 0.235, 0.48, 0.3, 0.02, 0x16203d, bot);
+  const botEyes = [addBox(-0.11, 1.06, 0.25, 0.1, 0.1, 0.02, 0x3a4a5a, bot, 0x000001), addBox(0.11, 1.06, 0.25, 0.1, 0.1, 0.02, 0x3a4a5a, bot, 0x000001)], botMouth = addBox(0, 0.95, 0.25, 0.16, 0.03, 0.02, 0x3a4a5a, bot, 0x000001);
+  addBox(0, 1.29, 0, 0.64, 0.08, 0.5, 0x1f3a6b, bot); addBox(0, 1.37, 0, 0.5, 0.1, 0.42, 0x1f3a6b, bot); addBox(0, 1.3, 0.27, 0.3, 0.04, 0.1, 0x16203d, bot);
+  addBox(0, 1.5, 0, 0.04, 0.2, 0.04, 0x8a93a8, bot); const botTip = addBox(0, 1.63, 0, 0.1, 0.1, 0.1, 0x7a2020, bot, 0x000001);
+  function botPower(on) { G.botOn = on; botEyes.concat([botMouth]).forEach(e => { e.material.color.setHex(on ? 0x4cf0ff : 0x3a4a5a); e.material.emissive.setHex(on ? 0x1a9fb0 : 0x000000); }); botTip.material.color.setHex(on ? 0xff3b30 : 0x7a2020); botTip.material.emissive.setHex(on ? 0x801010 : 0); }
+  botPower(false);
+  const Lp = { x: 15.7, z: 3.7, face: 0, moving: false }, trail = [];
+  const CT = { x: 17.2, z: 3.6 };
+  /* quest marker */
+  const MARK = {}; Object.keys(NPCS).forEach(id => { const m = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.55, 4), new THREE.MeshLambertMaterial({ color: id === "hq" ? 0x4cf0ff : 0xffd23f, emissive: id === "hq" ? 0x0a6070 : 0x8a6a00 })); m.rotation.x = Math.PI; scene.add(m); MARK[id] = m; });
+
+  /* ---------- walking + talking ---------- */
+  const walkable = (x, z) => { for (const [dx, dz] of [[-0.24, -0.24], [0.24, -0.24], [-0.24, 0.24], [0.24, 0.24]]) if (!walkTileS(Math.round(x + dx), Math.round(z + dz))) return false; if (BLOCK.some(b => x > b[0] - 0.24 && x < b[2] + 0.24 && z > b[1] - 0.24 && z < b[3] + 0.24)) return false; return !Object.values(NPCS).some(n => dist2(n.x, n.z, x, z) < 0.5); };
+  const current = () => ORDER[G.step];
+  function npcNear() { let best = null, bd = 2.3; Object.keys(NPCS).forEach(id => { const n = NPCS[id], d = dist2(P.x, P.z, n.x, n.z); if (d < bd) { bd = d; best = id; } }); return best; }
+  function say(text, ms) { $("bubble").textContent = text; $("talk").classList.add("show"); G.msgT = ms || 4500; }
+  function sayOnce(id, text, ms) { if (G.said[id]) return; G.said[id] = true; say(text, ms); }
+  const solvedN = () => ORDER.filter(id => id !== "hq" && G.solved[id]).length;
+  function talk() {
+    if (G.paused) return; const id = npcNear(); if (!id) return; Snd.beep();
+    if (id === "hq") { if (G.solved.hq) { say(T(S.thanks), 3000); return; } if (solvedN() < 8) { say(S.notYet(solvedN(), g), 3500); return; }
+      G.open = "hq"; G.exam = null; G.paused = true; $("case").classList.add("show"); renderExam(); return; }
+    if (G.solved[id]) { say(T(S.thanks), 3000); return; }
+    openCase(id);
+  }
+
+  /* ---------- the case file + Lens, the AI that learns from you ---------- */
+  const C = () => S.cases[G.open];
+  const caseClues = id => { const c = S.cases[id], out = []; if (!c) return out; if (c.spots) Object.keys(c.spots).forEach(k => out.push(id + ":s:" + k)); if (c.phrases) c.phrases.forEach(p => { if (p[1]) out.push(id + ":p:" + p[1]); });
+    c.source.forEach((r, i) => { if (r[1]) out.push(id + ":r:" + i); }); out.push(id + ":v"); return out; };
+  const TOTAL = ORDER.reduce((s, id) => s + caseClues(id).length, 0);
+  const foundIn = id => [...G.found].filter(k => k.startsWith(id + ":"));
+  function clueInfo(k) { const [id, t, x] = k.split(":"), c = S.cases[id]; if (t === "s") return { text: c.spots[x][0], f: c.spots[x][1] }; if (t === "p") { const p = c.phrases.find(q => q[1] === x); return { text: p[2], f: p[3] }; }
+    if (t === "r") return { text: c.source[+x][1], f: c.source[+x][2] }; return { text: c.verifyClue[0], f: c.verifyClue[1] }; }
+  const featsOf = id => [...new Set(foundIn(id).map(k => clueInfo(k).f))];
+  /* Lens's model: each sign gets a weight from the examples it was taught (+ = fake sign, - = real sign) */
+  function weights() { const w = {}; Object.keys(S.F).forEach(f => { let fk = 0, rl = 0; G.train.forEach(ex => { if (ex.f.includes(f)) { if (ex.label) fk++; else rl++; } }); w[f] = { fk, rl, w: fk + rl ? (fk - rl) / (fk + rl) : 0, n: fk + rl }; }); return w; }
+  function predict(fs) { const w = weights(), known = fs.filter(f => w[f].n > 0); if (!known.length) return { label: null, known, unknown: fs };
+    const sc = known.reduce((s, f) => s + w[f].w, 0) / known.length; return { label: sc > 0.05 ? 1 : sc < -0.05 ? 0 : null, p: Math.round(50 + Math.abs(sc) * 50), known, unknown: fs.filter(f => !w[f].n) }; }
+  function lensPanel() { const w = weights(), rows = Object.keys(S.F).filter(f => w[f].n);
+    $("lensPanel").innerHTML = `<p class="lp-t">${esc(S.lensT)} <span>${G.train.length}</span></p>` + (rows.length ? rows.map(f => `<div class="lp-row"><span class="lp-n">${esc(S.F[f])}</span><span class="lp-bar ${w[f].w > 0 ? "fk" : "rl"}" style="width:${Math.round(Math.abs(w[f].w) * 60 + 10)}px"></span></div>`).join("") : `<p class="lp-e">${esc(S.lensEmpty)}</p>`); }
+  function addClue(k) { if (G.found.has(k)) return; G.found.add(k); G.lastClue = k; Snd.clue(); renderCase(); }
+  function openCase(id) { G.open = id; G.tool = null; G.feedback = null; G.exam = null; G.paused = true; G.tries[id] = G.tries[id] || 0; $("case").classList.add("show"); renderCase(); }
+  function closeCase() { $("case").classList.remove("show"); G.open = null; G.paused = false; hud(); }
+  function evidenceHTML() {
+    const c = C(), id = G.open;
+    const img = which => { const ev = EVID[which], marks = c.spots ? Object.keys(c.spots).filter(k => G.found.has(id + ":s:" + k)).map(k => ev.spots.filter(q => q.id === k).map(s => { const st = `fill="none" stroke="${c.answer === 0 ? "#2FA36B" : "#E5484D"}" stroke-width="4" stroke-dasharray="6 4"`;
+        return s.rect ? `<rect x="${s.rect[0] + 3}" y="${s.rect[1] + 3}" width="${s.rect[2] - s.rect[0] - 6}" height="${s.rect[3] - s.rect[1] - 6}" rx="8" ${st}/>` : `<circle cx="${s.x}" cy="${s.y}" r="${s.r}" ${st}/>`; }).join("")).join("") : "";
+      return `<div class="ev-img${G.tool === "zoom" ? " zoom" : ""}" data-img="${which}">${ev.svg.replace("</svg>", marks + "</svg>")}</div>`; };
+    const phrases = cls => `<p class="ev-text ${cls || ""}">${c.phrases.map(([t, k]) => k ? `<button class="ph${G.found.has(id + ":p:" + k) ? " got" : ""}${c.answer === 0 ? " good" : ""}" data-ph="${k}">${esc(t)}</button>` : `<span>${esc(t)}</span>`).join("")}</p>`;
+    if (c.kind === "image") return `<p class="ev-t">${esc(c.title)}</p>${img(c.img)}<p class="hint">${esc(T(S.zoomHelp))}</p>`;
+    if (c.kind === "voice") return `<p class="ev-t">${esc(c.title)}</p><div class="wave" aria-hidden="true">${Array.from({ length: 36 }, (_, i) => `<i style="height:${10 + Math.abs(Math.sin(i * 1.7) * 30) + (i % 5) * 3}px"></i>`).join("")}</div>${phrases()}<p class="hint">${esc(T(S.phraseHelp))}</p>`;
+    if (c.kind === "sms") return `<p class="ev-t">${esc(c.title)}</p><div class="sms">${phrases("bubble-sms")}</div><p class="hint">${esc(T(S.phraseHelp))}</p>`;
+    return `<p class="ev-t">${esc(c.title)}</p><div class="post">${phrases()}${img(c.img)}</div><p class="hint">${esc(T(G.tool === "zoom" ? S.zoomHelp : S.phraseHelp))}</p>`;
+  }
+  function toolHTML() {
+    const c = C(), id = G.open; let out = "";
+    if (G.tool === "source") out = `<ul class="src">${c.source.map(([t, clue], i) => `<li><button class="row${G.found.has(id + ":r:" + i) ? (c.answer ? " got" : " got good") : ""}" data-row="${i}">${esc(t)}</button></li>`).join("")}</ul>`;
+    if (G.tool === "verify") out = `<p class="tool-out">${esc(c.verify)}</p>`;
+    if (G.tool === "lens") { const fs = featsOf(id); if (!fs.length) out = `<p class="tool-out">🤖 ${esc(T(S.lensNoSigns))}</p>`; else { const pr = predict(fs);
+      out = pr.label === null ? `<p class="tool-out">🤖 ${esc(T(S.lensNone))}</p>` : `<p class="tool-out">🤖 ${esc(S.lensGuess(pr.label ? S.fakeW : S.realW, pr.p, pr.known.map(f => S.F[f]).join(", ")))}</p>`; } }
+    if (G.tool === "zoom") out = `<p class="tool-out">${esc(T(S.zoomHelp))}</p>`;
+    return `<div class="tools">${c.spots ? `<button data-tool="zoom" class="${G.tool === "zoom" ? "on" : ""}">${esc(S.tools.zoom)}</button>` : ""}<button data-tool="source" class="${G.tool === "source" ? "on" : ""}">${esc(S.tools.source)}</button>
+      <button data-tool="verify" class="${G.tool === "verify" ? "on" : ""}">${esc(c.verifyBtn)}</button><button data-tool="lens" class="${G.tool === "lens" ? "on" : ""}">${esc(S.tools.lens)}</button></div>${out ? `<div class="tool-box">${out}</div>` : ""}`;
+  }
+  function renderCase() {
+    if (!G.open) return; if (G.open === "hq") { renderExam(); return; } const c = C(), id = G.open, list = foundIn(id), n = list.length;
+    let side;
+    const guide = st => `<div class="guide" aria-label="${esc(T(S.guide[st]))}">${S.guide.map((t, i) => `<span class="g${i === st ? " on" : ""}${i < st ? " done" : ""}">${i < st ? "✓" : i + 1}. ${esc(T(t))}</span>`).join(`<span class="ga" aria-hidden="true">${AR ? "←" : "→"}</span>`)}</div>`;
+    if (G.feedback && G.feedback.ok) { const fs = featsOf(id);
+      side = `${guide(2)}<div class="lesson ${c.answer ? "fake" : "real"}"><p class="lt">💡 ${esc(S.learnedT)}</p><p class="cv">${esc(S.concl(c.answer ? S.fakeW : S.realW))}</p><p class="vt">${esc(T(S.signsT))}</p><ul>${fs.map(f => `<li>${c.answer ? "🚩" : "✅"} ${esc(S.F[f])}</li>`).join("")}</ul>
+        <p class="take">${esc(c.take)}</p><p class="ai-line">🤖 ${esc(S.aiCase)}</p><button class="btn primary" data-done="1">${esc(S.cont)}</button></div>`; }
+    else side = `${guide(n < 2 ? 0 : 1)}${toolHTML()}<div class="note"><p class="vt">📒 ${esc(S.notebook)} <span>${n}</span></p><ul class="found">${list.map(k => `<li${k === G.lastClue ? ' class="new"' : ""}>${esc(clueInfo(k).text)}</li>`).join("")}</ul></div>
+      <div class="verdict"><p class="vt">${esc(T(S.verdictT))}</p>${n < 2 ? `<p class="hint">${esc(T(S.needClues))}</p>` : ""}<div class="vbtns">${c.labels.map((l, i) => `<button class="btn ${i ? "mbtn" : "tbtn"}" data-verdict="${i}" ${n < 2 ? "disabled" : ""}>${esc(l)}</button>`).join("")}</div>
+      ${G.feedback ? `<p class="fb no" aria-live="polite">${esc(G.feedback.text)}</p>` : ""}</div>`;
+    $("case").innerHTML = `<div class="case-card"><div class="case-head"><span class="case-ico" aria-hidden="true">${c.icon}</span><div><p class="case-k">${esc(c.shop)}</p><p class="case-intro">${esc(T(c.intro))}</p></div><button class="btn sm" data-close="1">${esc(S.close)}</button></div>
+      <div class="case-ev">${evidenceHTML()}</div><div class="case-side">${side}</div></div>`;
+  }
+  function renderExam() {
+    const E = S.exam, X = G.exam || { shown: -1 }, items = E.items;
+    const cards = items.map(([text, truth, fs], i) => { const shown = i <= X.shown, pr = shown ? predict(fs) : null, right = pr && pr.label === truth;
+      return `<div class="ex${shown ? (right ? " ok" : " no") : ""}"><p class="ex-t">${esc(text)}</p><p class="ex-f">${fs.map(f => `<span>${esc(S.F[f])}</span>`).join("")}</p>
+        ${shown ? `<p class="ex-r"><b>${esc(E.lensSaid)}</b> ${esc(pr.label === null ? S.unsure : pr.label ? S.fakeW : S.realW)} · <b>${esc(E.really)}</b> ${esc(truth ? S.fakeW : S.realW)} ${right ? "✅" : "❌"}</p>
+          ${!right ? `<p class="ex-why">${esc(pr.unknown.length ? E.miss(S.F[pr.unknown[0]]) : E.unsureWhy)}</p>` : ""}` : ""}</div>`; }).join("");
+    const done = X.shown >= items.length - 1, score = items.filter(([t, truth, fs]) => predict(fs).label === truth).length;
+    $("case").innerHTML = `<div class="case-card exam"><div class="case-head"><span class="case-ico" aria-hidden="true">${E.icon}</span><div><p class="case-k">${esc(E.title)}</p><p class="case-intro">${esc(T(E.intro))}</p></div><button class="btn sm" data-close="1">${esc(S.close)}</button></div>
+      <div class="sofar"><p>📋 ${esc(S.soFar(recapL()))}</p><p class="now">🧪 ${esc(T(S.nowT))}</p></div>
+      <div class="ex-grid">${cards}</div><div class="ex-foot">${X.shown < 0 ? `<button class="btn primary big" data-run="1">${esc(E.run)}</button>` : done ? `<p class="ex-score">${esc(E.score(score, items.length))} ${score === items.length ? esc(T(E.perfect)) : ""}</p><button class="btn primary big" data-finish="1">${esc(E.finish)}</button>` : ""}</div></div>`;
+  }
+  function svgPoint(el, e) { const pt = el.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(el.getScreenCTM().inverse()); return { x: q.x, y: q.y }; }
+  function caseClick(e) {
+    const t = e.target.closest("[data-close],[data-tool],[data-ph],[data-row],[data-verdict],[data-done],[data-img],[data-run],[data-finish]"); if (!t) return; const id = G.open, ds = t.dataset;
+    if (ds.close) { closeCase(); return; }
+    if (ds.run) { G.exam = { shown: -1 }; const step = () => { G.exam.shown++; Snd.beep(); renderExam(); if (G.exam.shown < S.exam.items.length - 1) setTimeout(step, 450); else { G.lensScore = S.exam.items.filter(([t, truth, fs]) => predict(fs).label === truth).length; Snd.win(); } }; step(); return; }
+    if (ds.finish) { G.solved.hq = true; closeCase(); G.paused = true; dialog([{ card: { title: "💡 " + S.learnedT, sections: [{ items: S.examLesson.points }], ai: S.examLesson.ai } }], () => { showEnd(); }); return; }
+    const c = C();
+    if (ds.done) { finishCase(); return; }
+    if (ds.tool) { G.tool = ds.tool; Snd.beep(); if (ds.tool === "verify") addClue(id + ":v"); renderCase(); return; }
+    if (ds.ph) { addClue(id + ":p:" + ds.ph); return; }
+    if (ds.row !== undefined) { const r = c.source[+ds.row]; if (r[1]) addClue(id + ":r:" + ds.row); else { Snd.oops(); say(S.nothing, 1800); } return; }
+    if (ds.img !== undefined) { if (G.tool !== "zoom") { G.tool = "zoom"; renderCase(); return; } const ev = EVID[ds.img], svg = t.querySelector("svg"), p = svgPoint(svg, e);
+      const hit = ev.spots.slice().sort((a, b) => a.r - b.r).find(s => s.rect ? (p.x >= s.rect[0] && p.y >= s.rect[1] && p.x <= s.rect[2] && p.y <= s.rect[3]) : Math.hypot(p.x - s.x, p.y - s.y) <= s.r);
+      if (hit && c.spots[hit.id]) addClue(id + ":s:" + hit.id); else { Snd.oops(); say(S.nothing, 1500); } return; }
+    if (ds.verdict !== undefined) { G.tries[id]++; const ok = +ds.verdict === c.answer; if (ok && G.tries[id] === 1) G.firstTry++; G.feedback = { ok, text: ok ? c.right : c.wrong };
+      if (ok) { G.train.push({ id, f: featsOf(id), label: c.answer }); lensPanel(); Snd.win(); } else Snd.oops(); renderCase(); return; }
+  }
+  function recapL() { const w = weights(); return { cases: solvedN(), found: G.found.size, signs: Object.keys(S.F).filter(f => w[f].n).length }; }
+  function finishCase() { const id = G.open; G.solved[id] = true; closeCase(); hud();
+    if (solvedN() === 8) { const r = S.recap(recapL(), g); G.paused = true; dialog([{ card: { title: S.recapT, sections: [{ t: S.recapDone, items: r[0] }, { t: S.recapNext, items: r[1] }], ai: S.recapAi } }], () => say(T(S.goalHQ), 4000)); }
+    else say(S.goal(solvedN(), g), 4000); }
+
+  /* ---------- dialogs, HUD, screens ---------- */
+  const dialogQ = []; let onDone = null;
+  function dialog(items, done) { items.forEach(i => dialogQ.push(i)); onDone = done || null; nextDialog(); }
+  function nextDialog() {
+    const d = dialogQ.shift(), box = $("modal");
+    if (!d) { box.classList.remove("show"); G.paused = false; const f = onDone; onDone = null; if (f) f(); hud(); return; }
+    G.paused = true; box.classList.add("show"); if (d.onShow) d.onShow();
+    const cardHTML = c => `<div class="learned"><p class="lt">${esc(c.title)}</p>${c.sections.map(x => `${x.t ? `<p class="st">${esc(x.t)}</p>` : ""}<ul>${x.items.map(i => `<li>${esc(T(i))}</li>`).join("")}</ul>`).join("")}${c.ai ? `<p class="ai-line">🤖 ${esc(T(c.ai))}</p>` : ""}</div>`;
+    box.innerHTML = `<div class="dlg${d.card ? " wide" : ""}">${d.card ? cardHTML(d.card) : d.learned ? `<div class="learned"><b>${esc(S.learnedT)}</b> ${esc(d.learned)}</div>` : `<div class="robo-face" aria-hidden="true"><span class="big-ico">${d.icon || "👮‍♀️"}</span></div>${d.who ? `<p class="who">${esc(d.who)}</p>` : ""}<p class="dlg-text">${esc(d.text)}</p>`}
+      ${d.keys ? `<div class="keys big">${S.keys.map(([k, v]) => `<span><kbd>${esc(k)}</kbd> ${esc(v)}</span>`).join("")}</div>` : ""}<button class="btn primary" id="dlgBtn">${esc(d.btn || S.cont)}</button></div>`;
+    $("dlgBtn").onclick = () => nextDialog(); setTimeout(() => { const b = $("dlgBtn"); if (b) b.focus(); }, 30); Snd.beep();
+  }
+  function hud() {
+    $("goal").textContent = G.solved.hq ? S.goalDone : solvedN() === 8 ? T(S.goalHQ) : S.goal(solvedN(), g);
+    $("chips").innerHTML = ORDER.map(id => { const c = S.cases[id] || S.exam, done = !!G.solved[id], tip = `${c.shop}: ${id === "hq" ? S.tabHQ : done ? S.tabDone : S.tabTodo}`;
+      return `<button class="chip-c${done ? " done" : ""}${id === "hq" ? " hq" : ""}" data-shop="${id}" data-tip="${esc(tip)}" aria-label="${esc(tip)}">${c.icon}${done ? "<b>✓</b>" : ""}</button>`; }).join("");
+    lensPanel();
+    $("sndBtn").textContent = (G.sound ? "🔊 " : "🔇 ") + (G.sound ? S.soundOn : S.soundOff); $("musBtn").textContent = (Snd.musicOn ? "🎵 " : "🔕 ") + (Snd.musicOn ? S.musicOn : S.musicOff);
+  }
+  const canStart = () => G.name.trim().length > 0 && G.char !== null;
+  function titleScreen() {
+    const el = $("title");
+    el.innerHTML = `<div class="title-card"><div class="title-art" aria-hidden="true">🔍</div><h1>${esc(S.title)}</h1><p class="sub">${esc(S.sub)}</p>
+      <label class="field"><span>${esc(S.name)}</span><input id="nameInput" maxlength="24" autocomplete="off" placeholder="${esc(S.namePh)}" value="${esc(G.name)}"></label>
+      <p class="field-l">${esc(S.chooseChar)}</p><div class="chars">${CHARS.map((c, i) => `<button type="button" class="char-btn${G.char === i ? " on" : ""}" data-c="${i}" aria-pressed="${G.char === i}" aria-label="${esc(S.chars[i])}">${charSVG(i, SHIRTS[G.shirt])}</button>`).join("")}</div>
+      <p class="field-l">${esc(T(S.shirt))}</p><div class="swatches">${SHIRTS.map((c, i) => `<button type="button" class="sw${G.shirt === i ? " on" : ""}" data-s="${i}" style="background:${c}" aria-label="${c}" aria-pressed="${G.shirt === i}"></button>`).join("")}</div>
+      <button class="btn primary big" id="startBtn" ${canStart() ? "" : "disabled"}>${esc(S.start)}</button><p class="note" id="startNote"${canStart() ? " hidden" : ""}>${esc(S.needStart)}</p></div>`;
+    el.querySelectorAll("[data-c]").forEach(b => b.onclick = () => { G.name = $("nameInput").value; G.char = +b.dataset.c; G.gender = CHARS[G.char].g; applyChar(); titleScreen(); });
+    el.querySelectorAll("[data-s]").forEach(b => b.onclick = () => { G.name = $("nameInput").value; G.shirt = +b.dataset.s; paintShirt(); titleScreen(); });
+    $("nameInput").oninput = e => { G.name = e.target.value; $("startBtn").disabled = !canStart(); $("startNote").hidden = canStart(); }; $("startBtn").onclick = start;
+  }
+  function start() {
+    const n = $("nameInput"); if (n) G.name = n.value; if (!canStart()) return; Snd.init(); Snd.startMusic();
+    $("title").classList.remove("show"); document.body.classList.add("playing"); G.started = true; G.phase = "play";
+    const lines = S.intro.map((f, i) => { const d = f(i === 0 && !AR ? G.name.trim() : nm(), g); return { text: d.text, icon: d.who === "cap" ? "👮‍♀️" : "🤖", who: d.who === "cap" ? S.exam.npc : AR ? "بصير" : "Baseer", keys: d.keys, btn: d.keys ? S.play : null, onShow: d.on ? () => { botPower(true); Snd.learn(); } : null }; });
+    lines.splice(lines.length - 1, 0, { card: { title: "🧭 " + T(S.howT), sections: [{ items: S.how }], ai: S.howAi } });
+    dialog(lines, () => { G.botFollow = true; hud(); });
+  }
+  function showEnd() {
+    G.phase = "end"; G.paused = true; hud(); let date = ""; try { date = new Date().toLocaleDateString(S.dateLoc, { year: "numeric", month: "long", day: "numeric" }); } catch (e) { }
+    const L = { found: G.found.size, total: TOTAL, right: G.firstTry, lens: G.lensScore };
+    $("end").innerHTML = `<div class="end-card"><div class="big-ico" aria-hidden="true">🕵️</div><h2>${esc(T(S.endT))}</h2><div class="story">${S.story(L, g).map(l => `<p>${esc(l)}</p>`).join("")}</div>
+      <div class="cert"><p class="cert-k">${esc(T(S.certT))}</p><p>${esc(S.certBy)}</p><p class="cert-name">${esc(nm())}</p><p>${esc(T(S.certBody))}</p><p class="cert-meta">${esc(S.certStats(G.found.size, TOTAL, G.firstTry, G.lensScore))}</p>${date ? `<p class="cert-meta">${esc(S.certDate(date))}</p>` : ""}</div>
+      <button class="btn primary big" id="againBtn">${esc(S.playAgain)}</button></div>`;
+    $("end").classList.add("show"); $("againBtn").onclick = () => location.reload(); Snd.win();
+  }
+
+  /* ---------- input ---------- */
+  window.addEventListener("keydown", e => {
+    if (e.target && e.target.tagName === "INPUT") { if (e.key === "Enter" && !G.started) start(); return; }
+    const k = e.code; if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(k)) e.preventDefault();
+    if ($("modal").classList.contains("show")) { if (k === "Enter" || k === "NumpadEnter") { e.preventDefault(); nextDialog(); } return; }
+    if ($("case").classList.contains("show")) { if (k === "Escape") closeCase(); return; }
+    if (!G.started) return; G.keys[k] = true; Snd.init();
+    if (k === "KeyE") talk();
+    if (k === "Space" && !G.paused && P.y <= 0.001) P.vy = 6.2;
+  });
+  window.addEventListener("keyup", e => { G.keys[e.code] = false; }); window.addEventListener("blur", () => { G.keys = {}; });
+  $("case").addEventListener("click", caseClick);
+  $("sndBtn").onclick = () => { G.sound = !G.sound; Snd.setSfx(); hud(); };
+  $("musBtn").onclick = () => { Snd.init(); Snd.musicOn = !Snd.musicOn; Snd.startMusic(); Snd.setMusic(); hud(); };
+
+  /* ---------- update + render ---------- */
+  const v3 = new THREE.Vector3(); let last = performance.now(), orbit = 0;
+  function project(x, y, z) { v3.set(x, y, z).project(camera); return { x: (v3.x + 1) / 2 * window.innerWidth, y: (1 - v3.y) / 2 * window.innerHeight }; }
+  function update(dt) {
+    G.t += dt; const K = G.keys, can = G.started && !G.paused; let dx = 0, dz = 0;
+    if (can) { if (K.ArrowLeft || K.KeyA) dx--; if (K.ArrowRight || K.KeyD) dx++; if (K.ArrowUp || K.KeyW) dz--; if (K.ArrowDown || K.KeyS) dz++; }
+    const len = Math.hypot(dx, dz); G.moving = !!len;
+    if (len) { dx /= len; dz /= len; const D = 4.4 * dt, n = Math.max(1, Math.ceil(D / 0.15)), s = D / n; for (let i = 0; i < n; i++) { if (walkable(P.x + dx * s, P.z)) P.x += dx * s; if (walkable(P.x, P.z + dz * s)) P.z += dz * s; } P.face = Math.atan2(dx, dz); }
+    P.vy -= 19 * dt; P.y = Math.max(0, P.y + P.vy * dt); if (P.y === 0) P.vy = 0;
+    if (G.started) { const lt = trail[trail.length - 1]; if (!lt || dist2(lt[0], lt[1], P.x, P.z) > 0.12) { trail.push([P.x, P.z]); if (trail.length > 80) trail.shift(); } }
+    Lp.moving = false;
+    if (G.botFollow && dist2(Lp.x, Lp.z, P.x, P.z) > 1.05) { let need = 1.1, tx = P.x, tz = P.z;
+      for (let i = trail.length - 1; i > 0 && need > 0; i--) { const ax = trail[i][0], az = trail[i][1], bx = trail[i - 1][0], bz = trail[i - 1][1], d = dist2(ax, az, bx, bz); if (d >= need) { tx = ax + (bx - ax) * need / d; tz = az + (bz - az) * need / d; need = 0; } else { need -= d; tx = bx; tz = bz; } }
+      const dx = tx - Lp.x, dz = tz - Lp.z, dd = Math.hypot(dx, dz); if (dd > 0.03) { const sp = Math.min(dd, 4.6 * dt); Lp.x += dx / dd * sp; Lp.z += dz / dd * sp; Lp.face = Math.atan2(dx, dz); Lp.moving = true; } }
+  }
+  function render(dt) {
+    player.position.set(P.x, P.y, P.z); let dr = P.face - player.rotation.y; while (dr > Math.PI) dr -= 2 * Math.PI; while (dr < -Math.PI) dr += 2 * Math.PI; player.rotation.y += dr * Math.min(1, dt * 12);
+    const sw = G.moving ? Math.sin(G.t * 11) * 0.7 : 0; legL.rotation.x = sw; legR.rotation.x = -sw; armL.rotation.x = -sw * 0.8; armR.rotation.x = sw * 0.8;
+    bot.position.set(Lp.x, Lp.moving ? Math.abs(Math.sin(G.t * 10)) * 0.05 : 0, Lp.z); const bf = Lp.moving ? Lp.face : Math.atan2(P.x - Lp.x, P.z - Lp.z); let br = bf - bot.rotation.y; while (br > Math.PI) br -= 2 * Math.PI; while (br < -Math.PI) br += 2 * Math.PI; bot.rotation.y += br * Math.min(1, dt * 8);
+    botArmL.rotation.x = Lp.moving ? Math.sin(G.t * 10) * 0.5 : 0; botArmR.rotation.x = -botArmL.rotation.x; if (G.botOn) botTip.scale.setScalar(0.1 * (1 + Math.sin(G.t * 6) * 0.2));
+    Object.values(NPCS).forEach((n, i) => { n.g.position.y = Math.abs(Math.sin(G.t * 2 + i)) * 0.03; });
+    Object.keys(MARK).forEach(id => { const m = MARK[id], n = NPCS[id]; m.visible = G.started && G.botFollow && (id === "hq" ? solvedN() === 8 && !G.solved.hq : !G.solved[id]); if (m.visible) { m.position.set(n.x, 2.5 + Math.sin(G.t * 4) * 0.2, n.z); m.rotation.y = G.t * 2; } });
+    if (!G.started) { orbit += dt * 0.12; camera.position.set(W / 2 + Math.cos(orbit) * 22, 18, H / 2 + Math.sin(orbit) * 22); camera.lookAt(W / 2, 0, H / 2); }
+    else { let fx = P.x, fz = P.z; if (G.focus) { G.focus.t -= dt; if (G.focus.t <= 0 || G.moving) G.focus = null; else { fx = G.focus.x; fz = G.focus.z; } }
+      const k = Math.min(1, dt * 4); CT.x += (fx - CT.x) * k; CT.z += (fz - CT.z) * k; camera.position.x += (CT.x - camera.position.x) * k; camera.position.y += (12.5 - camera.position.y) * k; camera.position.z += (CT.z + 7.8 - camera.position.z) * k; camera.lookAt(CT.x, 0.4, CT.z - 0.4); }
+    const near = G.started && !G.paused ? npcNear() : null, pr = $("prompt");
+    if (near) { const s = project(NPCS[near].x, 2.3, NPCS[near].z); pr.style.left = s.x + "px"; pr.style.top = s.y + "px"; pr.textContent = `${S.talk} · ${(S.cases[near] || S.exam).npc}`; pr.style.display = "block"; } else pr.style.display = "none";
+    if (G.msgT > 0) { G.msgT -= dt * 1000; if (G.msgT <= 0) $("talk").classList.remove("show"); }
+    renderer.render(scene, camera);
+  }
+  function frame(now) { const dt = Math.min(0.25, (now - last) / 1000); last = now; update(dt); render(dt); requestAnimationFrame(frame); }
+  $("keys").innerHTML = S.keys.map(([k, v]) => `<span><kbd>${esc(k)}</kbd> ${esc(v)}</span>`).join(""); $("talkFace").innerHTML = "🤖";
+  $("chips").addEventListener("click", e => { const b = e.target.closest("[data-shop]"); if (!b || !G.started || G.paused) return; const n = NPCS[b.dataset.shop]; G.focus = { x: n.x, z: n.z + (n.shop.north ? 2.4 : -1.4), t: 4 }; Snd.beep(); b.blur(); });
+  titleScreen(); hud(); requestAnimationFrame(frame);
+  window.TG = { G, P, Lp, BLOCK, CT, walkable: (x, z) => walkable(x, z), tp: (x, z) => { P.x = x; P.z = z; }, talk, openCase, closeCase, renderCase, caseClues, TOTAL, nextDialog, Snd, predict, weights };
+})();
+
+</script>
+</body>
+</html>

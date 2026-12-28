@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ألعاب الذكاء الاصطناعي | AI Games</title>
+<meta name="description" content="ثلاث ألعاب تعلّم الذكاء الاصطناعي بالعربية والإنجليزية. Three games that teach how AI works, in Arabic and English.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316203D'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23FFD23F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Lemonada:wght@600;700&family=Lilita+One&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sky: #8FD3FF; --card: #FFFFFF; --ink: #16203D; --ink-2: #4A5577; --navy: #16203D; --edge: rgba(22,32,61,.35);
+  --gold: #FFD23F; --gold-ink: #3A2A00; --gold-lip: #C99A00; --focus: #16203D;
+  --ar-d: "Lemonada", "Geeza Pro", Tahoma, sans-serif; --ar-b: "IBM Plex Sans Arabic", "Geeza Pro", Tahoma, sans-serif;
+  --en-d: "Lilita One", "Trebuchet MS", sans-serif; --en-b: "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --sky: #10203F; --card: #1D2647; --ink: #EEF2FF; --ink-2: #B3BDDB; --navy: #3A4677; --edge: rgba(0,0,0,.45); --focus: #FFD23F; color-scheme: dark; }
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--sky); color: var(--ink); font: 400 17px/1.5 var(--ar-b); }
+[lang="en"] { font-family: var(--en-b); font-weight: 700; }
+main { max-width: 1240px; margin: 0 auto; padding: clamp(14px, 2.5vh, 40px) max(18px, env(safe-area-inset-left)) 48px max(18px, env(safe-area-inset-right)); }
+header { text-align: center; margin-bottom: clamp(12px, 2vh, 28px); }
+h1 { margin: 0; font: 700 clamp(1.7rem, 4vw, 2.4rem)/1.5 var(--ar-d); display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 28px; }
+h1 [lang="en"] { font: 400 clamp(1.7rem, 4vw, 2.4rem)/1.2 var(--en-d); }
+.games { list-style: none; margin: 0; padding: 0; display: grid; gap: 26px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.game { display: flex; flex-direction: column; text-align: center; background: var(--card); border: 4px solid var(--navy); border-radius: 26px; box-shadow: 0 10px 0 var(--edge); overflow: hidden; }
+.art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 4px solid var(--navy); }
+.body { flex: 1; display: flex; flex-direction: column; padding: 14px 18px 22px; }
+h2 { margin: 0; font: 700 1.5rem/1.6 var(--ar-d); }
+h2 [lang="en"] { display: block; font: 400 1.55rem/1.2 var(--en-d); }
+p { margin: 10px 0 0; color: var(--ink-2); text-wrap: balance; }
+p + p { margin-top: 4px; }
+.who { margin: auto 0 0; padding-top: 14px; color: var(--ink); font-weight: 700; }
+.who span { display: block; text-wrap: balance; }
+.play { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.play a { display: grid; place-items: center; min-height: 54px; border-radius: 14px; background: var(--gold); color: var(--gold-ink); box-shadow: 0 5px 0 var(--gold-lip); font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.play a[lang="en"] { font-weight: 800; }
+.play a:hover { filter: brightness(1.05); }
+.play a:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--gold-lip); }
+a:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+@media (max-width: 960px) {
+  .games { grid-template-columns: minmax(0, 1fr); max-width: 520px; margin: 0 auto; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>ألعاب الذكاء الاصطناعي <span lang="en" dir="ltr">AI Games</span></h1>
+  </header>
+  <ul class="games">
+    <li class="game">
+      <svg class="art" viewBox="0 0 420 280" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#2AA3A8"/><stop offset="1" stop-color="#0E6077"/></linearGradient>
+          <radialGradient id="pearl" cx=".35" cy=".3" r=".8"><stop stop-color="#fff"/><stop offset=".5" stop-color="#F3EAFB"/><stop offset="1" stop-color="#C9B3E3"/></radialGradient>
+          <radialGradient id="glow"><stop offset=".45" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="420" height="280" fill="#BFE8F2"/><rect y="84" width="420" height="196" fill="url(#sea)"/>
+        <path d="M0 262 Q110 240 220 256 T420 248 V280 H0Z" fill="#EBD3A0"/>
+        <g transform="translate(246 18) scale(1.45)" stroke-linejoin="round" stroke-width="2">
+          <path d="M4 38H76L66 50Q40 55 16 50Z" fill="#8C5A2B" stroke="#4A2C10"/><path d="M10 41H70" stroke="#C9935A"/><path d="M40 38V6" stroke="#4A2C10"/>
+          <path d="M40 6 14 34H40Z" fill="#FBF6EA" stroke="#B9A98A"/><path d="M42 12 60 34H42Z" fill="#F3EAD6" stroke="#B9A98A"/>
+        </g>
+        <g fill="none" stroke-width="8" stroke-linecap="round"><path d="M52 262C38 236 66 222 50 196 38 176 62 168 54 146" stroke="#2F8F6B"/><path d="M372 256C358 232 386 218 370 194 360 178 380 170 374 154" stroke="#3BA37A"/></g>
+        <circle cx="200" cy="180" r="92" fill="url(#glow)"/><circle cx="200" cy="180" r="48" fill="url(#pearl)"/>
+        <g fill="#F6B526"><ellipse cx="318" cy="176" rx="22" ry="12"/><path d="M336 176 356 164V188Z"/></g><circle cx="306" cy="172" r="3" fill="#12333F"/>
+        <g fill="#FF8E72"><ellipse cx="96" cy="128" rx="18" ry="10"/><path d="M82 128 66 118V138Z"/></g><circle cx="106" cy="125" r="2.6" fill="#12333F"/>
+      </svg>
+      <div class="body">
+        <h2>اللؤلؤة الأسطورية <span lang="en" dir="ltr">The Legendary Pearl</span></h2>
+        <p>قصة تفاعلية: نعلّم روبوتًا غوّاصًا بالذكاء الاصطناعي</p>
+        <p lang="en" dir="ltr">An interactive story: teach a diving robot with AI</p>
+        <div class="who"><span>من 7 إلى 10 سنوات</span><span lang="en" dir="ltr">Ages 7–10</span></div>
+        <div class="play"><a href="games/legendary-pearl-ar.html" aria-label="اللؤلؤة الأسطورية بالعربية">العربية</a><a lang="en" dir="ltr" href="games/legendary-pearl-en.html" aria-label="The Legendary Pearl in English">English</a></div>
+      </div>
+    </li>
+    <li class="game">
+      <img class="art" src="images/survival-island.jpg" width="840" height="560" alt="">
+      <div class="body">
+        <h2>جزيرة البقاء <span lang="en" dir="ltr">Survival Island</span></h2>
+        <p>علّم روبو مرة واحدة، ومساعدوه يكملون العمل. حاول البقاء على قيد الحياة ثلاث ليالٍ!</p>
+        <p lang="en" dir="ltr">Teach Robo once. His helpers do the rest. Survive 3 nights!</p>
+        <div class="who"><span>على حاسوب بلوحة مفاتيح</span><span lang="en" dir="ltr">On a computer with a keyboard</span></div>
+        <div class="play"><a href="games/survival-island-ar.html" aria-label="جزيرة البقاء بالعربية">العربية</a><a lang="en" dir="ltr" href="games/survival-island-en.html" aria-label="Survival Island in English">English</a></div>
+      </div>
+    </li>
+    <li class="game">
+      <img class="art" src="images/souq-detective.jpg" width="840" height="560" alt="">
+      <div class="body">
+        <h2>محقّق السوق <span lang="en" dir="ltr">Souq Detective</span></h2>
+        <p>حقيقي أم ذكاء اصطناعي؟ درّب شريكك الذكي وأوقف المحتالين!</p>
+        <p lang="en" dir="ltr">Real or AI? Train your AI partner and stop the scammers!</p>
+        <div class="who"><span>من 12 إلى 15 سنة، على حاسوب بلوحة مفاتيح</span><span lang="en" dir="ltr">Ages 12–15, on a computer with a keyboard</span></div>
+        <div class="play"><a href="games/souq-detective-ar.html" aria-label="محقّق السوق بالعربية">العربية</a><a lang="en" dir="ltr" href="games/souq-detective-en.html" aria-label="Souq Detective in English">English</a></div>
+      </div>
+    </li>
+  </ul>
+</main>
+</body>
+</html>
