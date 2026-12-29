@@ -1,6 +1,6 @@
 # AI Games | ألعاب الذكاء الاصطناعي
 
-Three free browser games that teach children and teenagers how AI works, in Arabic and English.
+Four free browser games that teach children and teenagers how AI works, in Arabic and English.
 
 **Play: https://qcri-creative-space.github.io**
 
@@ -8,11 +8,13 @@ Three free browser games that teach children and teenagers how AI works, in Arab
 |---|---|---|---|---|
 | **The Legendary Pearl** | 7–10 | Teach Marjan, a diving robot, to find oysters with pearls | How AI learns from labeled examples, and why varied data matters | [English](https://qcri-creative-space.github.io/games/legendary-pearl-en.html) · [العربية](https://qcri-creative-space.github.io/games/legendary-pearl-ar.html) |
 | **Survival Island** | Children | Show Robo each job once, then survive 3 nights with his helpers | How an AI agent learns from your example | [English](https://qcri-creative-space.github.io/games/survival-island-en.html) · [العربية](https://qcri-creative-space.github.io/games/survival-island-ar.html) |
+| **Survival Island: Cinematic Edition** | Children | The same game with movie-style scenes, a camera that follows your explorer, and controller support | The same lessons as Survival Island | [English](https://qcri-creative-space.github.io/games/survival-island-cinematic-en.html) · [العربية](https://qcri-creative-space.github.io/games/survival-island-cinematic-ar.html) |
 | **Souq Detective** | 12–15 | Solve 8 cases in the souq and train Baseer, a robot partner | How to tell real content from AI fakes and scams | [English](https://qcri-creative-space.github.io/games/souq-detective-en.html) · [العربية](https://qcri-creative-space.github.io/games/souq-detective-ar.html) |
 
 ## Before you play
 
 - Survival Island and Souq Detective need a computer with a keyboard. Move with W A S D, use or talk with E, and jump with Space.
+- The Cinematic Edition also works with a PlayStation or Xbox controller. Drag with the mouse to look around. It needs a newer computer; if it runs slowly, play the original Survival Island instead.
 - The Legendary Pearl doesn't need a keyboard to play.
 - There is nothing to install and no account to create.
 - The games ask for a name to use in the story. It isn't saved or sent anywhere.
@@ -34,7 +36,7 @@ To run the site on your computer, start a local server in this folder, then open
 python3 -m http.server
 ```
 
-Fonts load from Google Fonts. Survival Island and Souq Detective also load three.js r128 from cdnjs.
+Fonts load from Google Fonts. Both Survival Island games and Souq Detective also load three.js r128 from cdnjs.
 
 When you change a game, change both its English and Arabic files.
 
@@ -44,17 +46,19 @@ When you change a game, change both its English and Arabic files.
 
 ## بالعربية
 
-ثلاث ألعاب مجانية تعمل في المتصفح، وتعلّم الأطفال واليافعين كيف يعمل الذكاء الاصطناعي، بالعربية والإنجليزية.
+أربع ألعاب مجانية تعمل في المتصفح، وتعلّم الأطفال واليافعين كيف يعمل الذكاء الاصطناعي، بالعربية والإنجليزية.
 
 **للّعب: https://qcri-creative-space.github.io**
 
 - **[اللؤلؤة الأسطورية](https://qcri-creative-space.github.io/games/legendary-pearl-ar.html)** (من 7 إلى 10 سنوات): علّم مرجان، الروبوت الغوّاص، كيف يجد المحار الذي فيه لؤلؤ، واكتشف كيف يتعلّم الذكاء الاصطناعي من الأمثلة.
 - **[جزيرة البقاء](https://qcri-creative-space.github.io/games/survival-island-ar.html)** (للأطفال): علّم روبو كل مهمة مرة واحدة، ثم حاول البقاء على قيد الحياة ثلاث ليالٍ مع مساعديه.
+- **[جزيرة البقاء: النسخة السينمائية](https://qcri-creative-space.github.io/games/survival-island-cinematic-ar.html)** (للأطفال): اللعبة نفسها بمشاهد كالأفلام، وتعمل بلوحة المفاتيح أو بيد التحكّم.
 - **[محقّق السوق](https://qcri-creative-space.github.io/games/souq-detective-ar.html)** (من 12 إلى 15 سنة): حُلّ 8 قضايا في السوق، ودرّب شريكك بصير على التمييز بين الحقيقي وما صنعه الذكاء الاصطناعي.
 
 ### قبل اللعب
 
 - تحتاج جزيرة البقاء ومحقّق السوق إلى حاسوب بلوحة مفاتيح.
+- تحتاج النسخة السينمائية إلى حاسوب حديث. إذا كانت بطيئة، فالعب جزيرة البقاء الأصلية بدلًا منها.
 - لا حاجة إلى تثبيت أي برنامج أو إنشاء حساب.
 - تطلب الألعاب اسمًا لاستخدامه في القصة فقط، ولا تحفظه ولا ترسله إلى أي مكان.
 - يلزم الاتصال بالإنترنت.
