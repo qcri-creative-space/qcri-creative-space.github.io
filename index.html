@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ألعاب الذكاء الاصطناعي | AI Games</title>
-<meta name="description" content="أربع ألعاب تعلّم الذكاء الاصطناعي بالعربية والإنجليزية. Four games that teach how AI works, in Arabic and English.">
+<meta name="description" content="خمس ألعاب تعلّم الذكاء الاصطناعي بالعربية والإنجليزية. Five games that teach how AI works, in Arabic and English.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2316203D'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23FFD23F'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,12 +23,12 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; background: var(--sky); color: var(--ink); font: 400 17px/1.5 var(--ar-b); }
 [lang="en"] { font-family: var(--en-b); font-weight: 700; }
-main { max-width: 1480px; margin: 0 auto; padding: clamp(14px, 2.5vh, 40px) max(18px, env(safe-area-inset-left)) 48px max(18px, env(safe-area-inset-right)); }
+main { max-width: 1280px; margin: 0 auto; padding: clamp(14px, 2.5vh, 40px) max(18px, env(safe-area-inset-left)) 48px max(18px, env(safe-area-inset-right)); }
 header { text-align: center; margin-bottom: clamp(12px, 2vh, 28px); }
 h1 { margin: 0; font: 700 clamp(1.7rem, 4vw, 2.4rem)/1.5 var(--ar-d); display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 28px; }
 h1 [lang="en"] { font: 400 clamp(1.7rem, 4vw, 2.4rem)/1.2 var(--en-d); }
-.games { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.game { display: flex; flex-direction: column; text-align: center; background: var(--card); border: 4px solid var(--navy); border-radius: 26px; box-shadow: 0 10px 0 var(--edge); overflow: hidden; }
+.games { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 24px; }
+.game { flex: 0 1 calc((100% - 48px) / 3); min-width: 0; display: flex; flex-direction: column; text-align: center; background: var(--card); border: 4px solid var(--navy); border-radius: 26px; box-shadow: 0 10px 0 var(--edge); overflow: hidden; }
 .art { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-bottom: 4px solid var(--navy); }
 .body { flex: 1; display: flex; flex-direction: column; padding: 14px 18px 22px; }
 h2 { margin: 0; font: 700 1.5rem/1.6 var(--ar-d); }
@@ -43,14 +43,12 @@ p + p { margin-top: 4px; }
 .play a:hover { filter: brightness(1.05); }
 .play a:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--gold-lip); }
 a:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
-@media (max-width: 1420px) {
+@media (max-width: 1180px) {
+  .games { max-width: 900px; margin: 0 auto; } .game { flex-basis: calc((100% - 24px) / 2); }
   h2 { font-size: 1.28rem; } h2 [lang="en"] { font-size: 1.35rem; }
 }
-@media (max-width: 1180px) {
-  .games { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 900px; margin: 0 auto; }
-}
 @media (max-width: 680px) {
-  .games { grid-template-columns: minmax(0, 1fr); max-width: 520px; }
+  .games { max-width: 520px; } .game { flex-basis: 100%; }
 }
 </style>
 </head>
@@ -104,6 +102,16 @@ a:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
         <p lang="en" dir="ltr">The same game with movie‑style scenes and controller support</p>
         <div class="who"><span>على حاسوب حديث بلوحة مفاتيح أو يد تحكّم</span><span lang="en" dir="ltr">On a newer computer with a keyboard or controller</span></div>
         <div class="play"><a href="games/survival-island-cinematic-ar.html" aria-label="جزيرة البقاء: النسخة السينمائية بالعربية">العربية</a><a lang="en" dir="ltr" href="games/survival-island-cinematic-en.html" aria-label="Survival Island: Cinematic Edition in English">English</a></div>
+      </div>
+    </li>
+    <li class="game">
+      <img class="art" src="images/survival-island-adventure.jpg" width="840" height="560" alt="">
+      <div class="body">
+        <h2>جزيرة البقاء: نسخة المغامرة <span lang="en" dir="ltr">Survival Island: Adventure Edition</span></h2>
+        <p>اللعبة نفسها بشخصيات واقعية وجزيرة مليئة بالأشجار</p>
+        <p lang="en" dir="ltr">The same game with realistic explorers and a jungle island</p>
+        <div class="who"><span>على حاسوب حديث بلوحة مفاتيح أو يد تحكّم</span><span lang="en" dir="ltr">On a newer computer with a keyboard or controller</span></div>
+        <div class="play"><a href="games/survival-island-adventure-ar.html" aria-label="جزيرة البقاء: نسخة المغامرة بالعربية">العربية</a><a lang="en" dir="ltr" href="games/survival-island-adventure-en.html" aria-label="Survival Island: Adventure Edition in English">English</a></div>
       </div>
     </li>
     <li class="game">
