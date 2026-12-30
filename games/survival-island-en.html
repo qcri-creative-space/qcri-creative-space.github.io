@@ -309,7 +309,7 @@ ar: {
     { res: "banana", node: "B", item: "basket", spots: BASKET_SPOTS, cost: 2, animal: "monkey" }
   ];
   const ACTION = { G: "chop", P: "chop", R: "mine", B: "pick" }, RES_KEYS = ["wood", "stone", "banana", "coconut"];
-  const NIGHT_LEN = 45, LIGHT_R = 1.8, TENT_R = 2.6, LOOK = 0.85;
+  const NIGHT_LEN = 45, LIGHT_R = 1.8, TENT_R = 2.6;
   const G = { name: "", gender: null, char: null, shirt: 0, started: false, paused: true, keys: {}, sound: true, t: 0, msgT: 0, day: 0, phase: "title", job: null,
     carry: null, storage: { wood: 0, stone: 0, banana: 0, coconut: 0 }, built: new Map(), lamps: new Map(), sndT: 0, gateOpen: true, agents: [], animals: [], hearts: 3, nightT: 0, spawnQ: [],
     busyUntil: 0, light: 1, stats: { trips: 0 }, seg: [0, 0, 0, 0, 0, 0], said: {} };
@@ -657,59 +657,95 @@ ar: {
       a.task = null; a.carry = null; const h = HOME(a.i); a.x = h.x; a.z = h.z; a.state = "home"; });
     hud(); say(S.trick[day().animal], 5000);
   }
+  /* ---------- how animals move: real paths around trees, rocks, water and baskets, and room for each other ---------- */
+  const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), turn = (cur, to, k) => { let d = to - cur; while (d > PI) d -= 2 * PI; while (d < -PI) d += 2 * PI; return cur + d * k; };
+  const NG = N * 2, RING_N = 96, SOLID = { G: 0.32, P: 0.32, R: 0.86, B: 0.42 }, NB = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.42], [1, -1, 1.42], [-1, 1, 1.42], [-1, -1, 1.42]];
+  /* r: room needed to pass, at/pr: the body as a few circles along its length, gap: how far it keeps from the fence or the light */
+  const BODY = { boar: { r: 0.44, at: [-0.44, 0.12, 0.66], pr: 0.37, gap: 0.85, sp: 2.4, near: 2.3 }, wolf: { r: 0.42, at: [-0.5, 0.12, 0.72], pr: 0.34, gap: 0.4, sp: 2.2, near: 2.3 }, monkey: { r: 0.34, at: [0], pr: 0.36, gap: 0.5, sp: 2.6, near: 1.3 } };
+  const cellOf = (x, z) => clamp(Math.round(z * 2), 0, NG - 1) * NG + clamp(Math.round(x * 2), 0, NG - 1), fromC = (x, z) => dist2(x, z, C.x, C.z);
+  /* distance to a straight piece of fence (or the closed gate) */
+  function fenceDist(x, z) { let d = 9; const seg = (ax, az, bx, bz) => { const t = clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / ((bx - ax) ** 2 + (bz - az) ** 2), 0, 1), q = Math.hypot(x - ax - (bx - ax) * t, z - az - (bz - az) * t); if (q < d) { d = q; seg.x = ax + (bx - ax) * t; seg.z = az + (bz - az) * t; } };
+    const one = (X, Y) => { if (Math.abs(X - x) > 2.2 || Math.abs(Y - z) > 2.2) return; const f = fenceShape(X, Y); if (f.corner) { seg(X, Y, X + f.sx * 0.5, Y); seg(X, Y, X, Y + f.sy * 0.5); } else if (f.alongX) seg(X - 0.5, Y, X + 0.5, Y); else seg(X, Y - 0.5, X, Y + 0.5); };
+    RING.forEach(([X, Y]) => { const it = G.built.get(key(X, Y)); if ((it && it.type === "fence") || (isGate(X, Y) && !G.gateOpen)) one(X, Y); }); return { d, x: seg.x, z: seg.z }; }
+  /* free room around a point: trees, rocks, plants, baskets and the sea (inside the camp animals may go anywhere) */
+  function room(x, z) { let d = Math.min(x, z, N - 1 - x, N - 1 - z) - 1.6; if (fromC(x, z) < 3) return Math.min(d, 3); NODES.forEach(n => { d = Math.min(d, Math.hypot(n.x - x, n.y - z) - SOLID[n.type]); }); G.built.forEach(it => { if (it.type === "basket") d = Math.min(d, Math.hypot(it.x - x, it.y - z) - 0.45); }); return d; }
+  /* how close is what this animal can't pass: the fence for boars, the light for wolves */
+  function guard(type, x, z) { if (type === "boar") return fenceDist(x, z).d; if (type !== "wolf") return 9; let d = 9; G.lamps.forEach(t => { d = Math.min(d, Math.hypot(t.x - x, t.y - z) - LIGHT_R); }); return d; }
+  /* walking distance from every place to a goal */
+  function flow(cost, goals) { const F = new Float32Array(NG * NG).fill(1e9), q = []; goals.forEach(k => { F[k] = 0; q.push(k); });
+    for (let h = 0; h < q.length; h++) { const k = q[h], x = k % NG, y = (k - x) / NG, f = F[k]; for (const [dx, dy, c] of NB) { const X = x + dx, Y = y + dy, j = Y * NG + X; if (X < 0 || Y < 0 || X >= NG || Y >= NG || !cost[j]) continue; const v = f + c * cost[j]; if (v < F[j] - 1e-3) { F[j] = v; q.push(j); } } } return F; }
+  const NAV = {};
+  function nav(type) {
+    const id = G.built.size + "|" + G.lamps.size + "|" + G.gateOpen; if (NAV[type] && NAV[type].id === id) return NAV[type];
+    const B = BODY[type], free = new Float32Array(NG * NG), shut = new Float32Array(NG * NG), camp = [], edge = [];
+    for (let j = 0; j < NG; j++) for (let i = 0; i < NG; i++) { const k = j * NG + i, x = i / 2, z = j / 2, c = room(x, z), r = fromC(x, z); if (c < B.r) continue; free[k] = c < B.r + 0.4 ? 1.7 : 1; if (guard(type, x, z) > (type === "boar" ? 0.44 : 0.1)) shut[k] = free[k]; if (r < 2.1) camp.push(k); if (r > 12.4) edge.push(k); }
+    const n = NAV[type] = { id, free, shut, raw: flow(free, camp), open: flow(shut, camp), out: flow(type === "boar" ? shut : free, edge), ring: [] };
+    /* the way around the camp, just outside the fence or the light */
+    for (let i = 0; i < RING_N; i++) { const a = i / RING_N * PI * 2, s = Math.sin(a), c = Math.cos(a); let r = 0, closed = false; for (let q = 3; q < 9; q += 0.1) { const x = C.x + s * q, z = C.z + c * q, g0 = guard(type, x, z); if (g0 < 0.44) closed = true; if (closed && g0 >= B.gap && room(x, z) >= B.r + 0.06) { r = q; break; } } n.ring.push(closed ? r || 7 : 0); }
+    return n;
+  }
+  const ringAt = (n, a) => n.ring[((Math.round(a / (PI * 2) * RING_N) % RING_N) + RING_N) % RING_N];
+  const clearWay = (cost, x, z, X, Z) => { const n = Math.ceil(Math.hypot(X - x, Z - z) / 0.25); for (let i = 1; i <= n; i++) if (!cost[cellOf(x + (X - x) * i / n, z + (Z - z) * i / n)]) return false; return true; };
+  /* look a few steps ahead along the path and head for the farthest point in plain sight */
+  function lead(F, cost, a) {
+    let k = cellOf(a.x, a.z); if (F[k] > 1e8) { let b = k, bd = 99; const x = k % NG, y = (k - x) / NG; for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= NG || Y >= NG || F[Y * NG + X] > 1e8) continue; const q = Math.hypot(X / 2 - a.x, Y / 2 - a.z); if (q < bd) { bd = q; b = Y * NG + X; } } if (b === k) return null; k = b; }
+    let best = [(k % NG) / 2, Math.floor(k / NG) / 2]; for (let s = 0; s < 8; s++) { const x = k % NG, y = (k - x) / NG; let b = k; for (const [dx, dy] of NB) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= NG || Y >= NG) continue; if (F[Y * NG + X] < F[b]) b = Y * NG + X; } if (b === k) break; k = b; const p = [(k % NG) / 2, Math.floor(k / NG) / 2]; if (s > 0 && !clearWay(cost, a.x, a.z, p[0], p[1])) break; best = p; } return best;
+  }
+  /* a monkey picks a basket that isn't crowded, and its own place beside it */
+  function pickSeat(a) {
+    const n = nav("monkey"); let best = null, bd = 1e9; G.built.forEach(it => { if (it.type !== "basket") return; const used = G.animals.filter(o => o !== a && o.seat && o.seat.it === it && o.state !== "gone");
+      for (let i = 0; i < 12; i++) { const an = i / 12 * PI * 2, x = it.x + Math.sin(an) * 0.98, z = it.y + Math.cos(an) * 0.98; if (room(x, z) < 0.36 || used.some(o => Math.hypot(o.seat.x - x, o.seat.z - z) < 0.95)) continue; const d = Math.hypot(a.x - x, a.z - z) + used.length * 7; if (d < bd && n.free[cellOf(x, z)]) { bd = d; best = { it, x, z }; } } });
+    if (best) best.F = flow(n.free, [cellOf(best.x, best.z)]); return best;
+  }
   function spawnAnimal() {
-    const type = day().animal; let x, z, tries = 0;
-    do { const ang = Math.random() * Math.PI * 2, r = 12 + Math.random(); x = C.x + Math.cos(ang) * r; z = C.z + Math.sin(ang) * r; } while (tries++ < 40 && !walkTile(Math.round(x), Math.round(z)));
-    const m = makeAnimal(type); G.animals.push({ type, x, z, state: "go", side: Math.random() < 0.5 ? 1 : -1, circleT: 0, flipT: 0, mesh: m, face: 0, voiceT: 4 + Math.random() * 4 });
+    const type = day().animal, n = nav(type); let x, z, tries = 0;
+    do { const ang = Math.random() * Math.PI * 2, r = 12 + Math.random(); x = C.x + Math.cos(ang) * r; z = C.z + Math.sin(ang) * r; } while (tries++ < 200 && !(n.free[cellOf(x, z)] && n.raw[cellOf(x, z)] < 1e8 && n.out[cellOf(x, z)] < 1e8 && G.animals.every(o => o.state === "gone" || Math.hypot(o.x - x, o.z - z) > 3)));
+    const m = makeAnimal(type), face = Math.atan2(C.x - x, C.z - z); m.g.scale.setScalar(0.01); m.g.rotation.y = face; if (!G.animals.length) G.side = Math.random() < 0.5 ? 1 : -1;
+    G.animals.push({ type, x, z, state: "go", side: G.side, circleT: 0, mesh: m, face, v: 0, gait: Math.random() * 6, size: 0, age: 0, lookT: 0, idle: 0, nudge: 0, voiceT: 4 + Math.random() * 4 });
     if (G.sndT <= 0) { Snd.voice(type); G.sndT = 2; }
   }
-  const torches = () => [...G.lamps.values()];
-  /* why can't an animal step here? "def" = the defense (fence / gate for boars, light for wolves), "obst" = a tree, rock, water or object */
-  function blockReason(a, x, z) {
-    let r = null;
-    for (const [ox, oz] of [[0, 0], [0.3, 0.3], [-0.3, 0.3], [0.3, -0.3], [-0.3, -0.3]]) { const p = pointReason(a, x + ox, z + oz); if (p === "def") return "def"; if (p) r = p; }
-    return r;
-  }
-  function pointReason(a, x, z) {
-    const tx = Math.round(x), tz = Math.round(z);
-    if (dist2(x, z, C.x, C.z) < 3.0) return null;
-    if (a.type === "wolf" && torches().some(t => dist2(t.x, t.y, x, z) < LIGHT_R)) return "def";
-    const it = G.built.get(key(tx, tz));
-    if (a.type === "boar" && ((it && it.type === "fence") || (isGate(tx, tz) && !G.gateOpen))) return "def";
-    if (!walkTile(tx, tz)) return "obst";
-    if (it && !(a.type === "wolf" && it.type === "fence")) return "obst";
-    return null;
-  }
   function updateAnimal(a, dt) {
-    if (a.state === "eat" || a.state === "gone") return;
-    const sp = { boar: 2.4, wolf: 2.2, monkey: 2.6 }[a.type] * dt;
-    if (a.state === "flee") { const dx = a.x - C.x, dz = a.z - C.z, d = Math.hypot(dx, dz) || 1; a.x += dx / d * sp * 1.5; a.z += dz / d * sp * 1.5; a.face = Math.atan2(dx, dz); if (d > 14.5) { a.state = "gone"; a.mesh.g.visible = false; } return; }
-    if (a.type === "monkey") {
-      const bs = [...G.built.values()].filter(it => it.type === "basket");
-      if (bs.length) { const b = bs.sort((p, q) => dist2(a.x, a.z, p.x, p.y) - dist2(a.x, a.z, q.x, q.y))[0]; const dx = b.x - a.x, dz = b.y - a.z, d = Math.hypot(dx, dz);
-        if (d < 0.85) { a.state = "eat"; a.face = Math.atan2(dx, dz); if (G.sndT <= 0) { Snd.chatter(); G.sndT = 3; } return; } a.x += dx / d * sp; a.z += dz / d * sp; a.face = Math.atan2(dx, dz); return; }
-    }
-    a.age = (a.age || 0) + dt; if (a.age > 20) { a.state = "flee"; return; }
-    const ux = a.x - C.x, uz = a.z - C.z, ud = Math.hypot(ux, uz) || 1, inx = -ux / ud, inz = -uz / ud;
-    const why = (vx, vz) => blockReason(a, a.x + vx * LOOK, a.z + vz * LOOK) || blockReason(a, a.x + vx * 0.3, a.z + vz * 0.3);
-    const step = (vx, vz, k) => { a.x += vx * sp * k; a.z += vz * sp * k; a.face = Math.atan2(vx, vz); };
-    const tx = -inz * a.side, tz = inx * a.side;
+    if (a.state === "gone") return; const B = BODY[a.type], n = nav(a.type); a.size = clamp(a.size + dt * (a.state === "leave" ? -2.2 : 2.6), 0, 1);
+    if (a.state === "leave" && a.size <= 0) { a.state = "gone"; a.mesh.g.visible = false; return; }
+    if (a.state === "eat") { a.v = 0; const f = Math.atan2(a.seat.it.x - a.x, a.seat.it.y - a.z); a.face = turn(a.face, f, Math.min(1, dt * 8)); return; }
+    a.age += dt; if (a.age > 24 && a.state !== "leave") a.state = "flee"; let to = a.to, pace = 1; const r = fromC(a.x, a.z), an = Math.atan2(a.x - C.x, a.z - C.z), ring = ringAt(n, an);
+    if (a.type === "monkey" && !a.seat && a.state === "go" && a.age < 1) a.seat = pickSeat(a);
     if (a.state === "go") {
-      const w = why(inx, inz);
-      if (!w) step(inx, inz, 1);
-      else if (w === "def") { a.state = "circle"; a.circleT = 0; }
-      else { /* walk around trees and rocks, then keep coming */ if (!why(tx, tz)) step(tx, tz, 0.9); else { a.side = -a.side; if (!why(-tx, -tz)) step(-tx, -tz, 0.9); } }
-    } else if (a.state === "circle") {
-      a.circleT += dt; a.flipT -= dt; a.voiceT -= dt;
-      if (a.voiceT <= 0 && G.sndT <= 0) { Snd.voice(a.type); G.sndT = 5; a.voiceT = 10 + Math.random() * 6; }
-      const w = why(inx, inz);
-      if (!w && a.circleT > 0.6) { a.state = "go"; return; }
-      if (!why(tx, tz)) step(tx, tz, 0.8);
-      else if (!why(-inx, -inz)) { step(-inx, -inz, 0.5); if (a.flipT <= 0) { a.side = -a.side; a.flipT = 1.2; } }
-      if (a.circleT > 5) a.state = "flee";
+      if (a.seat) { const d = Math.hypot(a.seat.x - a.x, a.seat.z - a.z); if (d < 0.3) { a.state = "eat"; if (G.sndT <= 0) { Snd.chatter(); G.sndT = 3; } return; } pace = clamp(d / 0.9, 0.45, 1); a.lookT -= dt; if (d < 1.1) to = [a.seat.x, a.seat.z]; else if (a.lookT <= 0 || !to) to = lead(a.seat.F, n.free, a); }
+      else { const inn = n.open[cellOf(a.x, a.z)] < n.raw[cellOf(a.x, a.z)] + 4; if (ring && r < ring + 1 && !inn) { a.state = "circle"; a.circleT = 0; } a.lookT -= dt; if (a.lookT <= 0 || !to) to = inn ? lead(n.open, n.shut, a) : lead(n.raw, n.free, a); }
     }
-    if (dist2(a.x, a.z, C.x, C.z) < TENT_R) { G.hearts--; a.state = "flee"; Snd.hurt(); floater(C.x, C.z, 2.2, S.hit, "hit"); hud(); if (G.hearts <= 0) endNight(false); }
+    if (a.state === "circle") {
+      a.circleT += dt; a.voiceT -= dt; if (a.voiceT <= 0 && G.sndT <= 0) { Snd.voice(a.type); G.sndT = 5; a.voiceT = 10 + Math.random() * 6; }
+      if (a.circleT > 0.6 && n.open[cellOf(a.x, a.z)] < 7) { a.state = "go"; a.lookT = 0; } else { pace = 0.85; const t = an + a.side * 0.26, q = ringAt(n, t) || ring || 6; to = [C.x + Math.sin(t) * q, C.z + Math.cos(t) * q]; if (a.circleT > 5) a.state = "flee"; }
+    }
+    if (a.state === "flee" || a.state === "leave") { pace = 1.5; a.lookT -= dt; if (a.lookT <= 0 || !to || a.was !== "flee") to = lead(n.out, a.type === "boar" ? n.shut : n.free, a); if (r > 12.2 || n.out[cellOf(a.x, a.z)] < 0.6) a.state = "leave"; }
+    a.was = a.state === "leave" ? "flee" : a.state; if (a.lookT <= 0) a.lookT = 0.12; a.to = to; if (!to) to = [a.x + Math.sin(a.face), a.z + Math.cos(a.face)];
+    let vx = to[0] - a.x, vz = to[1] - a.z; const l = Math.hypot(vx, vz) || 1; vx /= l; vz /= l; if (a.nudge > 0) { a.nudge -= dt; const s = Math.sin(a.nudgeA), c = Math.cos(a.nudgeA), q = vx * c + vz * s; vz = vz * c - vx * s; vx = q; }
+    /* keep a distance: step aside for others, and don't push from behind */
+    let ax = 0, az = 0, slow = 1; G.animals.forEach(o => { if (o === a || o.state === "gone") return; const dx = a.x - o.x, dz = a.z - o.z, d = Math.hypot(dx, dz) || 0.01, R0 = B.near; if (d > R0) return; const w = 1 - d / R0, ahead = -(dx * vx + dz * vz) / d; ax += dx / d * w * 1.3; az += dz / d * w * 1.3;
+      if (ahead > 0.4) { ax += -vz * w * 1.1; az += vx * w * 1.1; if (Math.cos(o.face - a.face) > 0.3 && o.state !== "eat") slow = Math.min(slow, clamp((d - B.near * 0.62) / (B.near * 0.3), 0.3, 1)); } });
+    const want = Math.atan2(vx + ax, vz + az); let df = want - a.face; while (df > PI) df -= 2 * PI; while (df < -PI) df += 2 * PI; a.face += clamp(df * Math.min(1, dt * 9), -5.2 * dt, 5.2 * dt);
+    const lift = a.type === "boar" ? 0 : hump(a), sp = B.sp * pace * slow * clamp(Math.cos(df) * 1.15, 0.22, 1) * (lift > 0.1 ? 1.35 : 1); a.v += (sp - a.v) * Math.min(1, dt * 7); a.lift = lift; const x0 = a.x, z0 = a.z; a.x += Math.sin(a.face) * a.v * dt; a.z += Math.cos(a.face) * a.v * dt; settle(a);
+    a.gait += Math.hypot(a.x - x0, a.z - z0) * 5.4;
+    /* never stay stuck: if it hasn't got anywhere for a moment, try another way, then give up and leave */
+    a.idle += dt; if (!a.mark || Math.hypot(a.x - a.mark[0], a.z - a.mark[1]) > 0.45) { a.mark = [a.x, a.z]; a.idle = 0; } else if (a.idle > 0.7) { a.idle = 0; a.mark = null; a.tries = (a.tries || 0) + 1; a.nudge = 0.5; a.nudgeA = (a.tries % 2 ? 1 : -1) * 1.3; if (a.tries > 3) a.state = r > 10.5 ? "leave" : "flee"; }
+    if (r < TENT_R && a.state === "go") { G.hearts--; a.state = "flee"; a.lookT = 0; Snd.hurt(); floater(C.x, C.z, 2.2, S.hit, "hit"); hud(); if (G.hearts <= 0) endNight(false); }
   }
+  /* wolves and monkeys leap over fences in an arc */
+  function hump(a) { const d = fenceDist(a.x, a.z).d; return d < 1.05 ? 1.25 * (1 - (d / 1.05) ** 2) : 0; }
+  /* keep a body out of trees, rocks, plants, baskets, the sea and (for boars) the fence */
+  function settle(a) {
+    const B = BODY[a.type], s = Math.sin(a.face), c = Math.cos(a.face); B.at.forEach(o => { const x = a.x + s * o, z = a.z + c * o; let px = 0, pz = 0; const off = (X, Z, R0) => { const dx = x - X, dz = z - Z, d = Math.hypot(dx, dz) || 0.01; if (d < R0) { px += dx / d * (R0 - d); pz += dz / d * (R0 - d); } };
+      if (fromC(x, z) > 3) { NODES.forEach(n => off(n.x, n.y, SOLID[n.type] + B.pr * 0.85)); G.built.forEach(it => { if (it.type === "basket") off(it.x, it.y, 0.42 + B.pr); }); } if (a.type === "boar") { const f = fenceDist(x, z); if (f.d < 9) off(f.x, f.z, B.pr + 0.08); }
+      const e = 1.3, h = N - 1 - e; if (x < e) px += e - x; if (x > h) px += h - x; if (z < e) pz += e - z; if (z > h) pz += h - z; a.x += px; a.z += pz; });
+  }
+  /* and out of each other */
+  function keepApart() {
+    const A = G.animals.filter(a => a.state !== "gone"); for (let it = 0; it < 3; it++) { for (let i = 0; i < A.length; i++) for (let j = i + 1; j < A.length; j++) { const a = A[i], b = A[j]; if (Math.hypot(a.x - b.x, a.z - b.z) > 2.6) continue; const Ba = BODY[a.type], Bb = BODY[b.type], R0 = Ba.pr + Bb.pr; let m = 0, nx = 0, nz = 0;
+          Ba.at.forEach(p => Bb.at.forEach(q => { const dx = a.x + Math.sin(a.face) * p - b.x - Math.sin(b.face) * q, dz = a.z + Math.cos(a.face) * p - b.z - Math.cos(b.face) * q, d = Math.hypot(dx, dz) || 0.01; if (R0 - d > m) { m = R0 - d; nx = dx / d; nz = dz / d; } })); if (!m) continue; const fa = a.state === "eat", fb = b.state === "eat", k = fa || fb ? 1 : 0.5; if (!fa) { a.x += nx * m * k; a.z += nz * m * k; } if (!fb) { b.x -= nx * m * k; b.z -= nz * m * k; } }
+      A.forEach(a => { if (a.state !== "eat") settle(a); }); }
+  }
+  function moveAnimals(dt) { const n = Math.max(1, Math.ceil(dt / 0.034)); for (let i = 0; i < n && G.phase === "night"; i++) { G.animals.forEach(a => { if (G.phase === "night") updateAnimal(a, dt / n); }); keepApart(); } }
   function endNight(won) {
     if (G.phase !== "night") return; G.phase = "result"; G.paused = true; const d = day();
     if (won) { Snd.dawn(); G.seg[G.day * 2 + 1] = 1; hud(); const last = G.day === 2;
@@ -828,7 +864,7 @@ ar: {
     G.agents.forEach(a => updateAgent(a, dt));
     if (G.phase === "night" && !G.paused) {
       G.nightT -= dt; G.sndT -= dt; const el = NIGHT_LEN - G.nightT; while (G.spawnQ.length && G.spawnQ[0] <= el) { G.spawnQ.shift(); spawnAnimal(); }
-      G.animals.forEach(a => updateAnimal(a, dt));
+      moveAnimals(dt);
       if (G.phase === "night" && (G.nightT <= 0 || (!G.spawnQ.length && G.animals.every(a => a.state === "gone" || a.state === "eat") && el > 12))) { G.nightT = 0; endNight(true); }
     }
     const target = G.phase === "night" ? 0 : 1; G.light += (target - G.light) * Math.min(1, dt * 1.5);
@@ -846,8 +882,8 @@ ar: {
       a.ox = (a.ox || 0) + ((px * 0.6) - (a.ox || 0)) * Math.min(1, dt * 6); a.oz = (a.oz || 0) + ((pz * 0.6) - (a.oz || 0)) * Math.min(1, dt * 6);
       a.bot.g.position.set(a.x + a.ox, a.state === "walk" ? Math.abs(Math.sin(G.t * 12)) * 0.08 : 0, a.z + a.oz); a.bot.g.rotation.y = a.face; showCarry(a.bot.carry, a.carry);
       a.bot.g.rotation.z = a.state === "work" || a.state === "build" ? Math.sin(G.t * 20) * 0.08 : 0; });
-    G.animals.forEach(a => { a.mesh.g.position.set(a.x, a.state === "eat" ? Math.abs(Math.sin(G.t * 6)) * 0.1 : 0, a.z); let fr = a.face - a.mesh.g.rotation.y; while (fr > Math.PI) fr -= 2 * Math.PI; while (fr < -Math.PI) fr += 2 * Math.PI; a.mesh.g.rotation.y += fr * Math.min(1, dt * 8);
-      const s = a.state === "eat" ? 0 : Math.sin(G.t * 14) * 0.35; a.mesh.parts.legs.forEach((L, i) => L.rotation.x = i % 2 ? s : -s); });
+    G.animals.forEach(a => { if (a.state === "gone") return; a.mesh.g.scale.setScalar(Math.max(0.01, a.size)); a.mesh.g.position.set(a.x, (a.lift || 0) + (a.state === "eat" ? Math.abs(Math.sin(G.t * 6)) * 0.1 : 0), a.z); a.mesh.g.rotation.y = a.face;
+      const s = a.state === "eat" ? 0 : Math.sin(a.gait) * 0.35 * Math.min(1, a.v); a.mesh.parts.legs.forEach((L, i) => L.rotation.x = i % 2 ? s : -s); });
     const L = G.light; scene.background.copy(NIGHTSKY).lerp(DAYSKY, L); scene.fog.color.copy(scene.background); hemi.intensity = 0.2 + 0.42 * L; sun.intensity = 0.12 + 0.6 * L;
     fire.scale.setScalar(0.42 + Math.sin(G.t * 9) * 0.05); spotMat.opacity = 0.45 + Math.sin(G.t * 4) * 0.2;
     G.lamps.forEach(it => { if (it.disc) it.disc.material.opacity = (1 - L) * 0.3; const f = 0.9 + Math.sin(G.t * 10 + it.x) * 0.12; it.flame.scale.set(0.22 * f, 0.26 * f, 0.22 * f); });
